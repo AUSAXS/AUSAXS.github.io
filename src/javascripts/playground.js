@@ -473,7 +473,7 @@
             const saved = savedScript.get();
             const when = saved && new Date(saved.time).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
             this.select.replaceChildren(
-                element("option", { value: "", textContent: "Load a script…", selected: true, disabled: true }),
+                element("option", { value: "", textContent: "Load a script…", selected: true, disabled: true, hidden: true }), // the label, not in the list
                 saved ? element("optgroup", { label: "Your script" }, element("option", { value: "saved", textContent: `Saved script (${when})` })) : "",
                 element("optgroup", { label: "Examples" },
                     ...this.examples.map((example, i) => element("option", { value: String(i), textContent: example.name }))));
