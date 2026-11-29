@@ -383,7 +383,7 @@
                 saveFile("ausaxs_notebook.py", script(this.cells.map((cell) => cell.code)), "text/x-python");
                 this.setStatus("Saved the cells as ausaxs_notebook.py");
             });
-            const bar = element("div", { className: "ausaxs-playground__bar" },
+            const bar = this.bar = element("div", { className: "ausaxs-playground__bar" },
                 this.runAllButton, this.select, this.status,
                 element("span", { className: "ausaxs-playground__end" }, scriptButton, this.displayMenu()));
             this.updateButtons();
@@ -606,11 +606,45 @@
             this.enqueue(async (epoch) => {
                 this.namespace = -1; // a fresh namespace
                 this.clearCounts();
-                for (const cell of [...this.cells]) {
-                    if (!(await this.execute(cell, epoch))) break;
+                const follow = this.follower();
+                try {
+                    for (const cell of [...this.cells]) {
+                        follow(cell);
+                        const ok = await this.execute(cell, epoch);
+                        if (epoch !== this.epoch) break;
+                        // with its output, once its figures have their size (decode can wait for a hidden tab: not long)
+                        const figures = [...cell.output.element.querySelectorAll("img")].map((img) => img.decode().catch(() => {}));
+                        await Promise.race([Promise.all(figures), new Promise((resolve) => setTimeout(resolve, 1000))]);
+                        follow(cell);
+                        if (!ok) break;
+                    }
+                } finally {
+                    follow.stop();
                 }
                 for (const cell of this.cells) if (cell.label.textContent === "Waiting…") cell.setLabel();
             });
+        }
+
+        // Run all keeps the running cell in view, centred, or, when it is taller than the screen, with its bottom, where
+        // its output is, at the bottom of the screen. Until the visitor scrolls, clicks or types: then they lead.
+        follower() {
+            let on = true;
+            const events = ["wheel", "touchstart", "keydown", "mousedown"];
+            const off = (e) => { if (!this.bar.contains(e.target)) on = false; }; // not the toolbar: Stop, or the menu
+            for (const name of events) window.addEventListener(name, off, { passive: true, capture: true });
+            const follow = (cell) => {
+                if (!on || !cell.element.isConnected) return;
+                const header = document.querySelector(".md-header")?.getBoundingClientRect().bottom ?? 0;
+                const top = Math.max(0, header, this.bar.getBoundingClientRect().bottom) + 8; // below what covers the page
+                const room = window.innerHeight - top - 8;
+                const box = cell.element.getBoundingClientRect();
+                const shift = box.height <= room ? box.top - top - (room - box.height) / 2 : box.bottom - (top + room);
+                if (Math.abs(shift) < 4) return;
+                const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                window.scrollTo({ top: window.scrollY + shift, behavior: smooth ? "smooth" : "auto" });
+            };
+            follow.stop = () => { for (const name of events) window.removeEventListener(name, off, { capture: true }); };
+            return follow;
         }
 
         // Run one cell, the first of a fresh namespace if there is none to continue. Returns whether it succeeded.
