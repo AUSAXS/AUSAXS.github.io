@@ -1434,8 +1434,27 @@
 }
 
 .md-typeset .ausaxs-playground__run {
+  justify-content: center;
+  min-width: 6.5rem;
   padding: 0.35rem 1.3rem;
   font-size: 0.8rem;
+}
+
+/* Run all while something runs: Stop, with a square */
+.md-typeset .ausaxs-playground__run--stop::before {
+  --ausaxs-play-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10H0z"/></svg>');
+  width: 0.6em;
+  height: 0.6em;
+}
+
+/* a button with only an icon, square */
+.md-typeset .ausaxs-playground__button.ausaxs-playground__icon {
+  padding: 0.4rem;
+}
+
+.md-typeset .ausaxs-playground__button.ausaxs-playground__icon::before {
+  width: 1.1em;
+  height: 1.1em;
 }
 
 .md-typeset .ausaxs-playground__button,
@@ -1512,6 +1531,7 @@
 }
 
 .md-typeset .ausaxs-playground__add::before,
+.md-typeset .ausaxs-playground__add-file::before,
 .md-typeset .ausaxs-cell__add::before {
   --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>');
 }
@@ -1536,19 +1556,37 @@
   gap: 0.5rem;
 }
 
-.md-typeset .ausaxs-playground__display::before {
-  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 4v3h5v12h3V7h5V4H2m19 5h-9v3h3v7h3v-7h3V9z"/></svg>');
+/* Material Design Icons cog */
+.md-typeset .ausaxs-playground__settings::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97 0-.33-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1 0 .33.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66z"/></svg>');
 }
 
-/* The display settings of the notebook (see displaySettings in playground.js), a row of the toolbar when opened */
+.md-typeset .ausaxs-playground__settings[aria-expanded="true"] {
+  color: var(--md-default-fg-color);
+  box-shadow: inset 0 0 0 1px var(--ausaxs-gold-line);
+}
+
+/* The display settings of the notebook (see displaySettings in playground.js), a menu below the cog */
+.md-typeset .ausaxs-playground__menu {
+  position: relative;
+  display: inline-flex;
+}
+
 .md-typeset .ausaxs-playground__display-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 3;
   display: flex;
-  flex-wrap: wrap;
-  flex-basis: 100%;
-  align-items: center;
-  gap: 0.5rem 1.4rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--ausaxs-code-border);
+  flex-direction: column;
+  gap: 0.7rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.7rem 0.8rem;
+  background-color: var(--md-default-bg-color);
+  border: 1px solid var(--ausaxs-code-border);
+  border-radius: 0.2rem;
+  box-shadow: var(--md-shadow-z2);
 }
 
 .md-typeset .ausaxs-playground__display-panel[hidden] {
@@ -1556,14 +1594,9 @@
 }
 
 .md-typeset .ausaxs-playground__setting {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.md-typeset .ausaxs-playground__setting-hint {
-  flex-basis: 100%;
-  color: var(--md-default-fg-color--light);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
 }
 
 /* --ausaxs-code-scale sizes the code and the output of the cells (the editor reads it in its theme) */
@@ -1765,13 +1798,21 @@
   font-size: 0.7rem;
 }
 
-.md-typeset .ausaxs-playground__files-note {
+.md-typeset .ausaxs-playground__files-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
   margin: 0 0 0.3rem;
+}
+
+.md-typeset .ausaxs-playground__files-note {
+  flex: 1;
+  margin: 0;
   color: var(--md-default-fg-color--light);
 }
 
-/* "Show the example files", after the note when some are hidden: a link in look */
-.md-typeset .ausaxs-playground__show-examples {
+/* "Show the example files", after the note when some are hidden, and "Clear all": links in look */
+.md-typeset .ausaxs-playground__link {
   padding: 0;
   border: none;
   background: none;
@@ -1780,8 +1821,8 @@
   cursor: pointer;
 }
 
-.md-typeset .ausaxs-playground__show-examples:hover,
-.md-typeset .ausaxs-playground__show-examples:focus-visible {
+.md-typeset .ausaxs-playground__link:hover,
+.md-typeset .ausaxs-playground__link:focus-visible {
   text-decoration: underline;
 }
 
@@ -1806,6 +1847,40 @@
 
 .md-typeset .ausaxs-playground__file-meta {
   color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .ausaxs-playground__clear-all {
+  flex: none;
+}
+
+/* Add files, the last item of the file list, in the size of a file */
+.md-typeset ul.ausaxs-playground__file-list > li.ausaxs-playground__file-add {
+  display: inline-flex;
+  margin: 0;
+}
+
+.md-typeset .ausaxs-playground__add-file {
+  padding: 0.2rem 0.6rem;
+  border: 1px dashed var(--ausaxs-code-border);
+  box-shadow: none;
+}
+
+.md-typeset .ausaxs-playground__add-file:hover:not(:disabled) {
+  border-color: var(--ausaxs-gold-line);
+  box-shadow: none;
+}
+
+/* the actions of a file are faint until it is hovered or focused, and always plain on touch screens */
+@media (hover: hover) {
+  .md-typeset .ausaxs-playground__file .ausaxs-playground__file-action {
+    opacity: 0.35;
+    transition: opacity 125ms;
+  }
+
+  .md-typeset .ausaxs-playground__file:hover .ausaxs-playground__file-action,
+  .md-typeset .ausaxs-playground__file:focus-within .ausaxs-playground__file-action {
+    opacity: 1;
+  }
 }
 
 .md-typeset .ausaxs-playground__file-action {

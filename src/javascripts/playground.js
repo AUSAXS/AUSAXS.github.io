@@ -10,8 +10,8 @@
 // The working directory is the playground folder, whose files are kept in the IndexedDB of the site (see
 // folderOperation and playground-files.js), so the uploaded files and the files the code writes survive a reload. They
 // never leave the browser. Python starts only with a run: the files are listed, added, removed and downloaded without
-// it. The cells are kept in localStorage. "Reset notebook" replaces them with the starting example, and
-// "Clear files" removes the visitor's files. The example files cannot be removed, as the examples need them (the worker
+// it. The cells are kept in localStorage; loading the first example starts the notebook over, and "Clear all" in the
+// file list removes the visitor's files. The example files cannot be removed, as the examples need them (the worker
 // puts them back whenever they are missing); removing one only hides it from the file list of the notebook, until
 // "Show the example files" (see hiddenExamples). Online fitting always offers them.
 //
@@ -369,42 +369,34 @@
             this.listing = null;            // the files of the playground folder, as last listed (see folderOperation)
             this.persistent = true;         // whether the browser keeps them
 
-            this.runAllButton = button("ausaxs-run__button ausaxs-playground__run", "Run all", "Run every cell from the top, in a fresh Python namespace");
-            this.runAllButton.addEventListener("click", () => this.runAll());
-            this.stopButton = button("ausaxs-playground__button ausaxs-playground__stop", "Stop", "Stop Python. It starts again on the next run; your files are kept.");
-            this.stopButton.disabled = true;
-            this.stopButton.addEventListener("click", () => this.stop());
-            const input = element("input", { type: "file", multiple: true, hidden: true });
-            input.addEventListener("change", () => { this.upload(input.files); input.value = ""; });
-            const uploadButton = button("ausaxs-playground__button ausaxs-playground__upload", "Upload files", "Copy files from your computer into the playground folder of this browser. Nothing is sent anywhere.");
-            uploadButton.addEventListener("click", () => input.click());
-            this.select = element("select", { className: "ausaxs-playground__select", title: "Replace the cells with an example" },
+            // Run all, which turns into Stop while anything runs (see updateButtons)
+            this.runAllButton = button("ausaxs-run__button ausaxs-playground__run", "Run all", "");
+            this.runAllButton.addEventListener("click", () => this.busy ? this.stop() : this.runAll());
+            this.select = element("select", { className: "ausaxs-playground__select", title: "Replace the cells with an example; the first one is the starting notebook" },
                 element("option", { value: "", textContent: "Load an example…", selected: true, disabled: true }),
                 ...examples.map((example, i) => element("option", { value: String(i), textContent: example.name })));
             this.select.setAttribute("aria-label", "Load an example");
             this.select.addEventListener("change", () => this.loadExample());
             this.status = element("span", { className: "ausaxs-playground__status" });
             this.status.setAttribute("aria-live", "polite");
-            const resetButton = button("ausaxs-playground__button ausaxs-playground__reset", "Reset notebook", "Replace all cells with the starting example. Your files are kept.");
-            resetButton.addEventListener("click", () => this.reset());
-            const clearButton = button("ausaxs-playground__button ausaxs-playground__clear", "Clear files", "Remove all your files from the playground folder. The example files stay, as the examples need them.");
-            clearButton.addEventListener("click", () => this.clearFiles());
-            const scriptButton = button("ausaxs-playground__button ausaxs-playground__download", "Download script", "Save the cells as a Python script, to run on your own computer");
-            scriptButton.addEventListener("click", () => {
+            const scriptButton = iconButton("ausaxs-playground__button ausaxs-playground__icon ausaxs-playground__download", "Download the cells as a Python script, to run on your own computer", () => {
                 saveFile("ausaxs_notebook.py", script(this.cells.map((cell) => cell.code)), "text/x-python");
                 this.setStatus("Saved the cells as ausaxs_notebook.py");
             });
-            const display = this.displayPanel();
             const bar = element("div", { className: "ausaxs-playground__bar" },
-                this.runAllButton, this.stopButton, uploadButton, input, this.select, this.status,
-                element("span", { className: "ausaxs-playground__end" }, scriptButton, display.button, resetButton, clearButton),
-                display.panel);
+                this.runAllButton, this.select, this.status,
+                element("span", { className: "ausaxs-playground__end" }, scriptButton, this.displayMenu()));
+            this.updateButtons();
+
+            // the input of Add files, in the file list
+            this.fileInput = element("input", { type: "file", multiple: true, hidden: true });
+            this.fileInput.addEventListener("change", () => { this.upload(this.fileInput.files); this.fileInput.value = ""; });
 
             this.files = element("div", { className: "ausaxs-playground__files" });
             this.cellBox = element("div", { className: "ausaxs-playground__cells" });
             const addButton = button("ausaxs-playground__button ausaxs-playground__add", "Add cell", "Add a cell at the end");
             addButton.addEventListener("click", () => this.add(""));
-            root.replaceChildren(bar, this.files, this.cellBox, element("div", { className: "ausaxs-playground__add-row" }, addButton));
+            root.replaceChildren(bar, this.fileInput, this.files, this.cellBox, element("div", { className: "ausaxs-playground__add-row" }, addButton));
             current = this; // receives the files dropped on the window
 
             this.setCells(storage.get() ?? examples[0]?.cells ?? [""], false);
@@ -422,8 +414,8 @@
 
         setStatus(text) { this.status.textContent = text; }
 
-        // The Display button, and the panel of display settings it opens, in the toolbar (see displaySettings).
-        displayPanel() {
+        // The settings button, and the menu of display settings it opens below it (see displaySettings).
+        displayMenu() {
             const settings = displaySettings.get();
             displaySettings.apply(this.root, settings);
             const choice = (label, options, value, onChange) => {
@@ -440,16 +432,26 @@
             };
             const panel = element("div", { className: "ausaxs-playground__display-panel", hidden: true, id: "ausaxs-notebook-display" },
                 choice("Text size of the code and its output", SIZES, settings.size, change("size")),
-                choice("Colours of the code", COLORS, settings.colors, change("colors")),
-                element("span", { className: "ausaxs-playground__setting-hint", textContent: "The light and dark scheme of the site is switched in its header; the browser's zoom enlarges the whole page." }));
-            const toggle = button("ausaxs-playground__button ausaxs-playground__display", "Display", "Text size and colours of the code");
+                choice("Colours of the code", COLORS, settings.colors, change("colors")));
+            panel.setAttribute("role", "group");
+            panel.setAttribute("aria-label", "Display settings");
+            const menu = element("span", { className: "ausaxs-playground__menu" });
+            const open = (show) => {
+                panel.hidden = !show;
+                toggle.setAttribute("aria-expanded", String(show));
+            };
+            const toggle = iconButton("ausaxs-playground__button ausaxs-playground__icon ausaxs-playground__settings", "Display: text size and colours of the code", () => open(panel.hidden));
             toggle.setAttribute("aria-expanded", "false");
             toggle.setAttribute("aria-controls", panel.id);
-            toggle.addEventListener("click", () => {
-                panel.hidden = !panel.hidden;
-                toggle.setAttribute("aria-expanded", String(!panel.hidden));
+            document.addEventListener("click", (e) => { if (!panel.hidden && !menu.contains(e.target)) open(false); });
+            menu.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && !panel.hidden) {
+                    open(false);
+                    toggle.focus();
+                }
             });
-            return { button: toggle, panel };
+            menu.append(toggle, panel);
+            return menu;
         }
 
         // The cells
@@ -519,12 +521,6 @@
             this.setCells(example.cells);
         }
 
-        reset() {
-            if (!confirm("Reset the notebook? All cells are replaced by the starting example. Your files are kept.")) return;
-            this.setCells(this.examples[0]?.cells ?? [""]);
-            this.setStatus("The notebook was reset");
-        }
-
         // Completion: jedi in the worker, with the live namespace of the notebook, or inferring from the code of this
         // cell and the cells above it when they have not run. Only while Python runs and is idle: completion never
         // starts Python (a download, the first time) and never waits behind a run.
@@ -564,7 +560,12 @@
             }
         }
 
-        updateButtons() { this.stopButton.disabled = !this.busy; }
+        updateButtons() {
+            const running = this.busy > 0;
+            this.runAllButton.textContent = running ? "Stop" : "Run all";
+            this.runAllButton.title = running ? "Stop Python. It starts again on the next run; your files are kept." : "Run every cell from the top, in a fresh Python namespace";
+            this.runAllButton.classList.toggle("ausaxs-playground__run--stop", running);
+        }
 
         enqueue(task) {
             const epoch = this.epoch;
@@ -744,19 +745,27 @@
             const note = !this.listing
                 ? this.persistent
                     ? "Looking for your files…"
-                    : "This browser does not let the page keep files, so they are listed here once Python has started: run a cell, or upload a file."
+                    : "This browser does not let the page keep files, so they are listed here once Python has started: run a cell, or add a file."
                 : this.persistent
-                    ? "Files in the playground folder, kept in this browser until you remove them. Your code opens them by name."
-                    : "Files in the playground folder. This browser does not let the page keep them, so they are gone when you close it. Your code opens them by name.";
+                    ? "Playground folder, kept in this browser. Your code opens the files by name."
+                    : "Playground folder. This browser does not keep it, so the files are gone when you close the page. Your code opens them by name.";
             const hidden = (this.listing ?? []).filter((f) => f.example && hiddenExamples.has(f.name)).length;
             let show = "";
             if (hidden) {
-                show = button("ausaxs-playground__show-examples", `Show the example files (${hidden} hidden)`, "List the example files again");
+                show = button("ausaxs-playground__link ausaxs-playground__show-examples", `Show the example files (${hidden} hidden)`, "List the example files again");
                 show.addEventListener("click", () => { hiddenExamples.showAll(); this.renderFiles(); });
             }
+            const add = button("ausaxs-playground__button ausaxs-playground__add-file", "Add files", "Copy files from your computer into the playground folder of this browser, or drop them anywhere on the page. Nothing is sent anywhere.");
+            add.addEventListener("click", () => this.fileInput.click());
+            let clear = "";
+            if ((this.listing ?? []).some((f) => !f.example)) {
+                clear = button("ausaxs-playground__link ausaxs-playground__clear-all", "Clear all", "Remove all your files from the playground folder. The example files stay, as the examples need them.");
+                clear.addEventListener("click", () => this.clearFiles());
+            }
             this.files.replaceChildren(
-                element("p", { className: "ausaxs-playground__files-note" }, note, show ? " " : "", show),
-                element("ul", { className: "ausaxs-playground__file-list" }, ...items));
+                element("div", { className: "ausaxs-playground__files-head" },
+                    element("p", { className: "ausaxs-playground__files-note" }, note, show ? " " : "", show), clear),
+                element("ul", { className: "ausaxs-playground__file-list" }, ...items, element("li", { className: "ausaxs-playground__file-add" }, add)));
         }
     }
 
