@@ -12,8 +12,8 @@
 // starts with the first run or upload, or at once for a visitor whose browser already holds it (in the Cache Storage),
 // to list the files. The cells are kept in localStorage. "Reset notebook" replaces them with the starting example, and
 // "Clear files" removes the visitor's files. The example files cannot be removed, as the examples need them (the worker
-// puts them back whenever they are missing); removing one only hides it from the lists, here and in Fit online, until
-// "Show the example files" (see hiddenExamples).
+// puts them back whenever they are missing); removing one only hides it from the file list of the notebook, until
+// "Show the example files" (see hiddenExamples). Fit online always offers them.
 //
 // The examples are the ```python {.playground} blocks of the page, which are hidden. A block starts an example, named
 // by the comment on its first line, and the blocks ```python {.playground .continue} after it are its further cells.
@@ -956,15 +956,17 @@
             formStorage.set(choices);
         }
 
-        // The structures and the datasets of the playground folder, in the two lists.
+        // The structures and the datasets of the playground folder, in the two lists: the visitor's files, then the
+        // example files, marked as such. Those are always listed, also when hidden from the notebook's file list.
         renderFiles() {
             const files = this.listing ?? [...EXAMPLES.structures, ...EXAMPLES.data].map((name) => ({ name, example: true }));
-            const names = visible(files).map((f) => f.name);
+            const examples = new Set(files.filter((f) => f.example).map((f) => f.name));
+            const names = [...files.filter((f) => !f.example), ...files.filter((f) => f.example)].map((f) => f.name);
             const structures = names.filter((n) => STRUCTURE.test(n));
             const data = names.filter((n) => !STRUCTURE.test(n) && !OUTPUT.test(n));
             const fill = (select, list, wanted, none) => {
                 select.replaceChildren(...(none ? [element("option", { value: "", textContent: none })] : []),
-                    ...list.map((name) => element("option", { value: name, textContent: name })));
+                    ...list.map((name) => element("option", { value: name, textContent: examples.has(name) ? `${name} (example)` : name })));
                 select.value = list.includes(wanted) ? wanted : (none ? "" : list[0] ?? "");
             };
             fill(this.structure, structures, this.wanted.structure, structures.length ? null : "No structure: upload one");
