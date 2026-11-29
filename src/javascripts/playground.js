@@ -131,22 +131,8 @@
             this.files = element("div", { className: "ausaxs-playground__files" });
             root.replaceChildren(bar, element("div", { className: "ausaxs-playground__panes" }, this.editorBox, output), this.files);
 
-            // files dropped anywhere on the playground are uploaded; the capture phase keeps the editor from pasting
-            // their text instead
-            const isFiles = (e) => e.dataTransfer?.types.includes("Files");
-            root.addEventListener("dragover", (e) => {
-                if (!isFiles(e)) return;
-                e.preventDefault();
-                root.classList.add("ausaxs-playground--drop");
-            }, true);
-            root.addEventListener("dragleave", (e) => { if (!root.contains(e.relatedTarget)) root.classList.remove("ausaxs-playground--drop"); });
-            root.addEventListener("drop", (e) => {
-                root.classList.remove("ausaxs-playground--drop");
-                if (!isFiles(e)) return;
-                e.preventDefault();
-                e.stopPropagation();
-                this.upload(e.dataTransfer.files);
-            }, true);
+            this.root = root;
+            current = this; // receives the files dropped on the window
 
             this.createEditor(storage.get() ?? this.templates[0]?.code ?? "");
             this.renderFiles();
@@ -356,6 +342,39 @@
                 element("ul", { className: "ausaxs-playground__file-list" }, ...items));
         }
     }
+
+    // Files dragged over any part of the window are uploaded to the playground, on its page only: elsewhere the
+    // browser does what it always does. An overlay covers the window while they are dragged, and says where they go.
+    // Its text ignores the pointer, so the overlay only gets a dragleave when the files leave the window; browsers
+    // that leave out its relatedTarget even then are covered by hiding it once dragover stops (it fires at least
+    // every 550 ms while the files are over the window). The capture phase keeps the editor from pasting their text.
+    let current = null; // the playground of the page
+    const overlay = element("div", { className: "ausaxs-drop", hidden: true },
+        element("div", { className: "ausaxs-drop__box" },
+            element("strong", { textContent: "Drop files to add them to the playground" }),
+            element("span", { textContent: "They are copied into the virtual folder of this page. Nothing leaves your computer." })));
+    let hiding = null;
+    const hideOverlay = () => { clearTimeout(hiding); overlay.hidden = true; };
+    const dropTarget = (e) => current?.root.isConnected && e.dataTransfer?.types.includes("Files");
+    const onDragOver = (e) => {
+        if (!dropTarget(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+        if (!overlay.isConnected) document.body.append(overlay);
+        overlay.hidden = false;
+        clearTimeout(hiding);
+        hiding = setTimeout(hideOverlay, 1000);
+    };
+    window.addEventListener("dragenter", onDragOver, true);
+    window.addEventListener("dragover", onDragOver, true);
+    window.addEventListener("dragleave", (e) => { if (!e.relatedTarget) hideOverlay(); });
+    window.addEventListener("drop", (e) => {
+        hideOverlay();
+        if (!dropTarget(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        current.upload(e.dataTransfer.files);
+    }, true);
 
     document$.subscribe(({ body }) => {
         const root = body.querySelector("#ausaxs-playground");

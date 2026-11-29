@@ -1279,9 +1279,40 @@
   border-radius: 0.2rem;
 }
 
-.md-typeset .ausaxs-playground--drop {
-  outline: 2px dashed var(--ausaxs-gold);
-  outline-offset: 3px;
+/* The overlay while files are dragged over the playground page; it sits on the body, outside .md-typeset */
+.ausaxs-drop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(15, 20, 27, 0.5);
+}
+
+.ausaxs-drop[hidden] {
+  display: none;
+}
+
+.ausaxs-drop__box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 26rem;
+  padding: 2rem 2.2rem;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--md-default-fg-color);
+  background-color: var(--md-default-bg-color);
+  border: 2px dashed var(--ausaxs-gold);
+  border-radius: 0.4rem;
+  pointer-events: none;
+}
+
+.ausaxs-drop__box span {
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
 }
 
 .md-typeset .ausaxs-playground__fallback {
