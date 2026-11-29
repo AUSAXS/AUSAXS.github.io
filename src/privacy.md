@@ -24,7 +24,7 @@ To run, your browser downloads Python and its packages, about 25 MB, from two ot
 - **jsDelivr** (`cdn.jsdelivr.net`): Pyodide, numpy, matplotlib, and the code completion of the notebook;
 - **PyPI** (`pypi.org` and `files.pythonhosted.org`): pyAUSAXS.
 
-This happens when you start Python, the first time you press **Run**, **Fit** or upload a file, and not before. Your browser keeps the downloads, so later visits do not download them again; but each time Python starts, it asks PyPI whether a newer pyAUSAXS is out. On a later visit to the playground, Python starts on its own once the page is open, to list your files. These servers receive your IP address like any server does; see the privacy policies of [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net) and the [Python Software Foundation](https://policies.python.org/python.org/Privacy-Notice/).
+This happens only when you start Python, by pressing **Run**, **Run all** or **Fit**; opening a page, and listing, adding or removing your files, contact neither. Your browser keeps the downloads, so later runs do not download them again; but each time Python starts, it asks PyPI whether a newer pyAUSAXS is out. These servers receive your IP address like any server does; see the privacy policies of [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net) and the [Python Software Foundation](https://policies.python.org/python.org/Privacy-Notice/).
 
 ## What the site keeps in your browser
 

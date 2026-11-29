@@ -7,10 +7,10 @@
 // namespace; if there is none yet (nothing has run since the page was opened, or since Stop ended Python), the cells
 // above it run first, to rebuild it. The label of a cell shows the order in which the cells ran, [1], [2], ...
 //
-// The working directory is the playground folder of the worker (see run-python-worker.js), kept in the IndexedDB of
-// the site, so the uploaded files and the files the code writes survive a reload. They never leave the browser. Python
-// starts with the first run or upload, or at once for a visitor whose browser already holds it (in the Cache Storage),
-// to list the files. The cells are kept in localStorage. "Reset notebook" replaces them with the starting example, and
+// The working directory is the playground folder, whose files are kept in the IndexedDB of the site (see
+// folderOperation and playground-files.js), so the uploaded files and the files the code writes survive a reload. They
+// never leave the browser. Python starts only with a run: the files are listed, added, removed and downloaded without
+// it. The cells are kept in localStorage. "Reset notebook" replaces them with the starting example, and
 // "Clear files" removes the visitor's files. The example files cannot be removed, as the examples need them (the worker
 // puts them back whenever they are missing); removing one only hides it from the file list of the notebook, until
 // "Show the example files" (see hiddenExamples). Online fitting always offers them.
@@ -163,13 +163,51 @@
         return `${header.join("\n")}\n\n${cells.map((code) => `# %%\n${code.trim()}\n`).join("\n")}`;
     }
 
-    // Whether this browser holds Python already, so starting it takes seconds rather than a download.
-    async function pythonCached() {
-        try {
-            return (await caches.keys()).some((name) => name.startsWith("ausaxs-python "));
-        } catch {
-            return false;
+    // The playground folder as the page sees it. Its files are kept in IndexedDB by playground-files.js, which the page
+    // reads and changes itself while Python is not running, so listing, adding, removing and downloading files never
+    // starts Python. While Python runs, the worker holds the folder in memory and writes it back to the store, so
+    // files are then added, removed and cleared through it; the listings and downloads still come from the store. An
+    // example file the store does not hold is fetched from the site. Without IndexedDB, everything goes through the
+    // worker, which keeps the files in memory only. folderOperation({op, name, data}) gives {files, persistent}, the
+    // files as [{name, size, example}] (size null for an example file not yet in the folder), or {data} for "read".
+    const SCRIPT = new URL(document.currentScript.src);
+    const versioned = (path) => Object.assign(new URL(path, SCRIPT), { search: SCRIPT.search }).href;
+    let fileStore = null;
+    const openStore = () => fileStore ??= import(versioned("playground-files.js"))
+        .then(async (files) => { await files.open(); return files; })
+        .catch((e) => { console.warn("The playground folder cannot be kept in this browser:", e); return null; });
+
+    async function folderListing(files) {
+        const stored = await files.list();
+        const names = new Set(stored.map((f) => f.name));
+        return [
+            ...stored.map(({ name, size }) => ({ name, size, example: files.EXAMPLES.includes(name) })),
+            ...files.EXAMPLES.filter((name) => !names.has(name)).map((name) => ({ name, size: null, example: true })),
+        ].sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    async function folderOperation(message, onMessage = () => {}) {
+        const python = window.ausaxsPython;
+        const files = await openStore();
+        const { op, name, data } = message;
+        if (files && (!python.alive || op === "list" || op === "read")) {
+            if (op === "read") {
+                const stored = await files.read(name);
+                if (stored) return { data: stored };
+                if (!files.EXAMPLES.includes(name)) throw new Error("no such file");
+                const response = await fetch(versioned(`../assets/examples/${name}`));
+                if (!response.ok) throw new Error(`could not fetch ${name}`);
+                return { data: new Uint8Array(await response.arrayBuffer()) };
+            }
+            if (op === "write") await files.write(name, data);
+            else if (op === "remove") await files.remove(name);
+            else if (op === "clear") await files.clear();
+            return { files: await folderListing(files), persistent: true };
         }
+        if (!files && !python.alive && op === "list") return { files: null, persistent: false }; // listed once Python runs
+        const reply = await python.send(message, onMessage);
+        if (reply.error) throw Object.assign(new Error(reply.error), { stopped: reply.stopped });
+        return reply;
     }
 
     const formatSize = (bytes) => bytes < 1e3 ? `${bytes} B` : bytes < 1e6 ? `${(bytes / 1e3).toFixed(1)} kB` : `${(bytes / 1e6).toFixed(1)} MB`;
@@ -328,8 +366,8 @@
             this.busy = 0;                  // the runs queued or running
             this.namespace = -1;            // the generation of the worker whose namespace the cells continue
             this.counter = 0;               // the runs in that namespace
-            this.listing = null;            // the files of the playground folder, as the worker last listed them
-            this.persistent = true;         // whether the worker can keep them
+            this.listing = null;            // the files of the playground folder, as last listed (see folderOperation)
+            this.persistent = true;         // whether the browser keeps them
 
             this.runAllButton = button("ausaxs-run__button ausaxs-playground__run", "Run all", "Run every cell from the top, in a fresh Python namespace");
             this.runAllButton.addEventListener("click", () => this.runAll());
@@ -379,7 +417,7 @@
                 this.setStatus(this.notice);
             }
             this.renderFiles();
-            this.openIfReady();
+            this.refreshFiles();
         }
 
         setStatus(text) { this.status.textContent = text; }
@@ -617,10 +655,9 @@
 
         // The playground folder
 
-        // A file operation of the worker; its listing of the files is shown.
+        // A file operation (see folderOperation); the listing of the files it gives is shown.
         async request(message) {
-            const reply = await this.python.send(message, (r) => { if (r.type === "status") this.setStatus(r.text); });
-            if (reply.error) throw Object.assign(new Error(reply.error), { stopped: reply.stopped });
+            const reply = await folderOperation(message, (r) => { if (r.type === "status") this.setStatus(r.text); });
             this.showFolder(reply);
             return reply;
         }
@@ -632,15 +669,12 @@
             this.renderFiles();
         }
 
-        // List the files at once if Python is running, or is in the cache, so starts in a few seconds.
-        async openIfReady() {
-            if (!this.python.alive && !(await pythonCached())) return;
-            if (!this.root.isConnected || this.listing) return;
+        // List the files when the page opens, without starting Python.
+        async refreshFiles() {
             try {
-                await this.request({ op: "open" });
-                if (!this.busy) this.setStatus(this.notice ?? "Ready");
+                await this.request({ op: "list" });
             } catch (e) {
-                if (!e.stopped) this.setStatus(`Could not start Python: ${e.message}`);
+                this.setStatus(`Could not list the files: ${e.message}`);
             }
         }
 
@@ -662,13 +696,7 @@
 
         async download(name) {
             try {
-                const { data } = await this.request({ op: "read", name });
-                const url = URL.createObjectURL(new Blob([data]));
-                const link = element("a", { href: url, download: name });
-                document.body.append(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 10000);
+                saveFile(name, (await this.request({ op: "read", name })).data);
             } catch (e) {
                 if (!e.stopped) this.setStatus(`Could not download ${name}: ${e.message}`);
             }
@@ -710,11 +738,13 @@
                 remove.title = file.example ? `Hide the example file ${file.name} from this list. The examples still use it.` : `Remove ${file.name} from the playground folder`;
                 return element("li", { className: "ausaxs-playground__file" },
                     element("code", { textContent: file.name }),
-                    element("span", { className: "ausaxs-playground__file-meta", textContent: file.example ? `${formatSize(file.size)} · example` : formatSize(file.size) }),
+                    element("span", { className: "ausaxs-playground__file-meta", textContent: [file.size === null ? "" : formatSize(file.size), file.example ? "example" : ""].filter(Boolean).join(" · ") }),
                     download, remove);
             });
             const note = !this.listing
-                ? "Your files are kept in the playground folder of this browser. They are listed here once Python has started: run a cell, or upload a file."
+                ? this.persistent
+                    ? "Looking for your files…"
+                    : "This browser does not let the page keep files, so they are listed here once Python has started: run a cell, or upload a file."
                 : this.persistent
                     ? "Files in the playground folder, kept in this browser until you remove them. Your code opens them by name."
                     : "Files in the playground folder. This browser does not let the page keep them, so they are gone when you close it. Your code opens them by name.";
@@ -739,7 +769,7 @@
     const RESULT = "@@AUSAXS-RESULT@@ ";
     const STRUCTURE = /\.(pdb|ent|cif|mmcif|xyz)$/i;
     const OUTPUT = /_(fit|profile)\.dat$/; // what the form writes, which is not data to fit
-    const EXAMPLES = { structures: ["2epe.pdb", "Ag_crystal.cif"], data: ["2epe.dat"] }; // before Python lists the folder
+    const EXAMPLES = { structures: ["2epe.pdb", "Ag_crystal.cif"], data: ["2epe.dat"] }; // until the folder is listed
     const PARAMETERS = {
         a: "Intensity scale",
         b: "Background",
@@ -928,7 +958,7 @@
 
             this.renderFiles();
             this.update();
-            this.openIfReady();
+            this.refreshFiles();
         }
 
         setStatus(text) { this.status.textContent = text; }
@@ -976,9 +1006,9 @@
             fill(this.data, data, this.wanted.data, "None: only calculate the profile");
         }
 
+        // A file operation (see folderOperation); the lists show the files it gives.
         async request(message) {
-            const reply = await this.python.send(message, (r) => { if (r.type === "status") this.setStatus(r.text); });
-            if (reply.error) throw Object.assign(new Error(reply.error), { stopped: reply.stopped });
+            const reply = await folderOperation(message, (r) => { if (r.type === "status") this.setStatus(r.text); });
             this.showFolder(reply);
             return reply;
         }
@@ -990,14 +1020,12 @@
             this.update();
         }
 
-        async openIfReady() {
-            if (!this.python.alive && !(await pythonCached())) return;
-            if (!this.root.isConnected || this.listing) return;
+        // List the files when the page opens, without starting Python.
+        async refreshFiles() {
             try {
-                await this.request({ op: "open" });
-                if (!this.running) this.setStatus("Ready");
+                await this.request({ op: "list" });
             } catch (e) {
-                if (!e.stopped) this.setStatus(`Could not start Python: ${e.message}`);
+                this.setStatus(`Could not list the files: ${e.message}`);
             }
         }
 
@@ -1200,8 +1228,9 @@
 
     // "Delete everything" of the privacy page (privacy.md): the local storage of the playground (its keys start with
     // "ausaxs-"; the theme's own settings are left alone), the Cache Storage of Python, and the IndexedDB database of
-    // the playground folder, named after its mount point (see run-python-worker.js). Python is stopped first, as its
-    // worker holds the database open; another tab of the site holding it delays the deletion until that tab closes.
+    // the playground folder (see playground-files.js), and that of its first version, which Python's IDBFS kept. Python
+    // is stopped first. The connections to the database close when it is deleted; should another tab of the site still
+    // hold one, the deletion waits until that tab closes.
     function forgetButton(box) {
         const status = element("span", { className: "ausaxs-forget__status" });
         status.setAttribute("aria-live", "polite");
@@ -1218,9 +1247,7 @@
             } catch { /* no Cache Storage */ }
             let blocked = false;
             try {
-                const listed = indexedDB.databases ? (await indexedDB.databases()).map((db) => db.name) : [];
-                const names = new Set([...listed.filter((name) => name?.endsWith("/playground")), "/home/pyodide/playground"]);
-                await Promise.all([...names].map((name) => new Promise((resolve) => {
+                await Promise.all(["ausaxs-playground", "/home/pyodide/playground"].map((name) => new Promise((resolve) => {
                     const request = indexedDB.deleteDatabase(name);
                     request.onsuccess = request.onerror = () => resolve();
                     request.onblocked = () => { blocked = true; resolve(); };

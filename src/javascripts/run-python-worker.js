@@ -9,7 +9,8 @@
 //               new one if fresh, which first runs the code setup (see run_python.py).
 //               The playground (playground.js) adds keepSettings, to keep the settings of the blocks before it in the
 //               namespace, as in a notebook, and playground: true, to run in the playground folder (see below).
-//               {id, op: "open" | "list"}: only list the files of the playground folder, opening it if need be.
+//               While Python runs, the page changes the playground folder through it, as it keeps the folder in memory:
+//               {id, op: "list"}: only list the files of the playground folder.
 //               {id, op: "write", name, data}, {id, op: "remove", name}: write the bytes data to the file name of the
 //               playground folder, or remove it. {id, op: "clear"}: remove everything there.
 //               {id, op: "read", name}: the bytes of a file of the playground folder, to download it.
@@ -21,10 +22,11 @@
 //               folder, files: [{name, size, example}], and whether it is kept, persistent; "read" gives data instead,
 //               and "complete" completions: [{name, type, prefix, signature, doc}].
 //
-// The playground folder is the working directory of the playground: home/playground, kept in the IndexedDB of the site
-// (Emscripten's IDBFS), so the files there survive a reload; they never leave the browser. It is opened by the first
-// message of the playground, and saved after every change to it. The example files are copied into it whenever they
-// are missing. Without IndexedDB (some private windows), it is kept in memory only, and persistent is false.
+// The playground folder is the working directory of the playground: home/playground, in memory. Its files are kept in
+// the IndexedDB of the site by playground-files.js, which the page reads while Python is not running: they are copied
+// into the folder by the first message of the playground, and the files created, changed or removed there are written
+// back after every run and file operation (see saveFolder). The example files are written into the folder whenever
+// they are missing. Without IndexedDB, the folder is only kept in memory, and persistent is false.
 //
 // The first run downloads some 25 MB (Pyodide, numpy, matplotlib, pyAUSAXS), which can take a minute. Those files never
 // change at their URL, so they are kept in the Cache Storage of the site (see cachedFetch) rather than left to the HTTP
@@ -38,9 +40,11 @@ const CACHE = `ausaxs-python ${PYODIDE}`; // a new Pyodide version starts a new 
 // the structure and data files the examples read, written to the working directory. The helper and the data are
 // fetched with the version of this script (see hooks/asset_version.py), so a new deploy is not mixed with old files.
 const versioned = (path) => Object.assign(new URL(path, import.meta.url), { search: new URL(import.meta.url).search });
-const FILES = ["2epe.pdb", "2epe.dat", "Ag_crystal.cif"];
+const FILES = ["2epe.pdb", "2epe.dat", "Ag_crystal.cif"]; // the same as EXAMPLES of playground-files.js
 const DATA = "../assets/examples/";
 const HELPER = versioned("run_python.py");
+let fileStore = null; // promise of playground-files.js, imported the first time the playground needs it
+const store = () => fileStore ??= import(versioned("playground-files.js"));
 
 let current = null; // id of the running block, which printed output belongs to
 let quiet = false;   // drop the output of the setup, such as micropip's "Loaded numpy"
@@ -146,17 +150,22 @@ function listFiles(pyodide, dir) {
         .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-const syncfs = (FS, populate) => new Promise((resolve, reject) => FS.syncfs(populate, (e) => e ? reject(e) : resolve()));
+const modified = (FS, path) => FS.stat(path).mtime.getTime();
 
-// The playground folder (see the top), opened once per worker, with the example files that are missing.
+// The playground folder (see the top), filled from the store once per worker, with the example files that are missing.
+// python.saved holds the modification time of every file as the store has it, or as it was written here for an
+// example file, so saveFolder can tell what changed.
 async function openFolder(python) {
     const { pyodide: { FS }, home } = python;
     if (!python.folder) {
         const dir = `${home}/playground`;
         FS.mkdirTree(dir);
+        python.saved = new Map();
         try {
-            FS.mount(FS.filesystems.IDBFS, {}, dir);
-            await syncfs(FS, true);
+            for (const file of await (await store()).readAll()) {
+                FS.writeFile(`${dir}/${file.name}`, file.data);
+                python.saved.set(file.name, modified(FS, `${dir}/${file.name}`));
+            }
             python.persistent = true;
         } catch (e) {
             console.warn("The playground folder cannot be kept in this browser:", e);
@@ -166,15 +175,34 @@ async function openFolder(python) {
     }
     for (const name of FILES) {
         const path = `${python.folder}/${name}`;
-        if (!FS.analyzePath(path).exists) FS.writeFile(path, FS.readFile(`${home}/${name}`));
+        if (!FS.analyzePath(path).exists) {
+            FS.writeFile(path, FS.readFile(`${home}/${name}`));
+            python.saved.set(name, modified(FS, path));
+        }
     }
     return python.folder;
 }
 
+// Write the files created or changed in the playground folder since they were last saved to the store, and remove the
+// ones that are gone from it. An example file is only stored once changed.
 async function saveFolder(python) {
     if (!python.persistent) return;
+    const { pyodide: { FS }, folder, saved } = python;
     try {
-        await syncfs(python.pyodide.FS, false);
+        const files = await store();
+        const present = new Set();
+        for (const { name } of listFiles(python.pyodide, folder)) {
+            present.add(name);
+            const time = modified(FS, `${folder}/${name}`);
+            if (saved.get(name) === time) continue;
+            await files.write(name, FS.readFile(`${folder}/${name}`), time);
+            saved.set(name, time);
+        }
+        for (const name of [...saved.keys()]) {
+            if (present.has(name)) continue;
+            await files.remove(name);
+            saved.delete(name);
+        }
     } catch (e) {
         console.warn("The playground folder could not be saved:", e);
     }
@@ -210,17 +238,17 @@ async function completeCode(python, { id, code, line, column, page, chain }) {
 async function fileOperation(python, { id, op, name, data }) {
     const { FS } = python.pyodide;
     const dir = await openFolder(python);
-    const named = ["read", "write", "remove"].includes(op);
-    if (named && (!name || name.includes("/") || name === "." || name === "..")) throw new Error(`not a file name: ${name}`);
+    if (["read", "write", "remove"].includes(op)) (await store()).checkName(name);
     const path = `${dir}/${name}`;
     if (op === "read") return post(id, "done", { error: null, data: FS.readFile(path) });
     if (op === "write") FS.writeFile(path, data);
     else if (op === "remove") FS.unlink(path);
     else if (op === "clear") {
         removeTree(FS, dir);
+        await saveFolder(python); // removes them from the store
         await openFolder(python); // the example files again
-    } else if (op !== "open" && op !== "list") throw new Error(`unknown operation: ${op}`);
-    if (op !== "open" && op !== "list") await saveFolder(python);
+    } else if (op !== "list") throw new Error(`unknown operation: ${op}`);
+    if (op !== "list") await saveFolder(python);
     post(id, "done", { error: null, ...folderState(python) });
 }
 
