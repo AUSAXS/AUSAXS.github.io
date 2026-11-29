@@ -9,11 +9,11 @@ hide:
 # AUSAXS playground
 
 <nav class="ausaxs-modes" aria-label="Pages of the AUSAXS playground" markdown>
-[Fit online](fit.md){ .ausaxs-modes__item }
+[Online fitting](fit.md){ .ausaxs-modes__item }
 [Python notebook](notebook.md){ .ausaxs-modes__item .ausaxs-modes__item--current aria-current="page" }
 </nav>
 
-Use pyAUSAXS right here, with nothing to install: a notebook of Python cells, run on the example files or on your own structures and data. For a fit without code, use [Fit online](fit.md); it shares the playground folder with this notebook.
+Use pyAUSAXS right here, with nothing to install: a notebook of Python cells, run on the example files or on your own structures and data. For a fit without code, use [Online fitting](fit.md); it shares the playground folder with this notebook.
 
 <div class="ausaxs-local" markdown>
 :material-shield-lock-outline:{ .ausaxs-local__icon }

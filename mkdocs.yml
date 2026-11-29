@@ -70,7 +70,7 @@ nav:
       - Powder diffraction: applications/powder-diffraction.md
   - Tutorials: tutorials.md
   - Playground:
-      - Fit online: playground/fit.md
+      - Online fitting: playground/fit.md
       - Python notebook: playground/notebook.md
   - pyAUSAXS:
       - Overview: pyausaxs/index.md

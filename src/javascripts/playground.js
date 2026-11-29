@@ -1,6 +1,6 @@
 // The AUSAXS playground: the Python notebook (playground/notebook.md), a notebook of code cells that run in the browser
 // with Pyodide and pyAUSAXS, in the worker of run-python.js, which this script shares through window.ausaxsPython; and
-// Fit online (playground/fit.md), a form for the same, without code (see FitForm below).
+// Online fitting (playground/fit.md), a form for the same, without code (see FitForm below).
 //
 // The cells share one Python namespace, and the settings carry over from cell to cell, as in Jupyter. "Run all" starts
 // a fresh namespace, with the default settings, and runs every cell from the top. Running a single cell continues the
@@ -13,7 +13,7 @@
 // to list the files. The cells are kept in localStorage. "Reset notebook" replaces them with the starting example, and
 // "Clear files" removes the visitor's files. The example files cannot be removed, as the examples need them (the worker
 // puts them back whenever they are missing); removing one only hides it from the file list of the notebook, until
-// "Show the example files" (see hiddenExamples). Fit online always offers them.
+// "Show the example files" (see hiddenExamples). Online fitting always offers them.
 //
 // The examples are the ```python {.playground} blocks of the page, which are hidden. A block starts an example, named
 // by the comment on its first line, and the blocks ```python {.playground .continue} after it are its further cells.
@@ -369,10 +369,10 @@
             this.setCells(storage.get() ?? examples[0]?.cells ?? [""], false);
             const imported = takeImport();
             if (imported) {
-                const question = "Replace the cells of your notebook with the code from Fit online? Cancel adds the code below your cells instead.";
+                const question = "Replace the cells of your notebook with the code from Online fitting? Cancel adds the code below your cells instead.";
                 if (!this.edited() || confirm(question)) this.setCells(imported);
                 else for (const code of imported) this.add(code);
-                this.notice = "The code from Fit online is loaded: press Run all to run it";
+                this.notice = "The code from Online fitting is loaded: press Run all to run it";
                 this.setStatus(this.notice);
             }
             this.renderFiles();
@@ -727,7 +727,7 @@
         }
     }
 
-    // Fit online (playground/fit.md): a form for a fit of a structure to a dataset, or the profile of a structure
+    // Online fitting (playground/fit.md): a form for a fit of a structure to a dataset, or the profile of a structure
     // without one, for those who would rather not write code. It writes the Python code of the fit, which runs like a
     // notebook cell, in a fresh namespace, in the same playground folder; "Open in notebook" hands that code to the
     // notebook, through localStorage (IMPORT), which the notebook reads and removes when it opens.
@@ -766,7 +766,7 @@
 
         const out = `${stem(structure)}_${data ? "fit" : "profile"}.dat`;
         const setup = [
-            "# Fit online: the files, and the settings of the fit",
+            "# Online fitting: the files, and the settings of the fit",
             `structure = ${py(structure)}`,
             ...(data ? [`data = ${py(data)}`] : []),
             `output = ${py(out)}  # the ${data ? "fitted curve" : "profile"} is written to this file`,

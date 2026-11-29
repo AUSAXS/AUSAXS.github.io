@@ -1243,7 +1243,7 @@
 }
 
 /* The AUSAXS playground (playground/*.md, playground.js): the notebook, a toolbar, the files of the playground folder
-   and the cells, and Fit online, a form with its results. They reuse the Run button and the output styles of the
+   and the cells, and Online fitting, a form with its results. They reuse the Run button and the output styles of the
    examples. The box that says everything runs locally has its lock icon centred beside the text. */
 .md-typeset .ausaxs-local {
   display: flex;
@@ -1771,7 +1771,7 @@
   --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 3a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H3v2h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2v-2H8v-5a2 2 0 0 0-2-2 2 2 0 0 0 2-2V5h2V3m6 0a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1v2h-1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2v-2h2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5h-2V3z"/></svg>');
 }
 
-/* Fit online: the form, then its results */
+/* Online fitting: the form, then its results */
 .md-typeset .ausaxs-fit {
   margin: 1em 0;
 }

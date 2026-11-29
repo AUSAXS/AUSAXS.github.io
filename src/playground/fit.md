@@ -9,7 +9,7 @@ hide:
 # AUSAXS playground
 
 <nav class="ausaxs-modes" aria-label="Pages of the AUSAXS playground" markdown>
-[Fit online](fit.md){ .ausaxs-modes__item .ausaxs-modes__item--current aria-current="page" }
+[Online fitting](fit.md){ .ausaxs-modes__item .ausaxs-modes__item--current aria-current="page" }
 [Python notebook](notebook.md){ .ausaxs-modes__item }
 </nav>
 
@@ -24,7 +24,7 @@ Fit an atomic structure to a SAXS measurement, or calculate its SAXS profile, wi
 </div>
 
 <div id="ausaxs-fit" class="ausaxs-fit">
-  <p class="ausaxs-playground__fallback">Fit online needs JavaScript to run AUSAXS in your browser.</p>
+  <p class="ausaxs-playground__fallback">Online fitting needs JavaScript to run AUSAXS in your browser.</p>
 </div>
 
 ## How the fit works
