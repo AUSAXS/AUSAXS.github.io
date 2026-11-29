@@ -32,7 +32,7 @@ Only what the site needs to work as you would expect, in your browser's storage 
 |---|---|---|
 | Python and its packages | Cache Storage | so they are downloaded only once |
 | The files of the playground folder: your uploads, and the files your code writes | IndexedDB | so they are still there when you come back |
-| The cells of the notebook | Local storage | so your scripts are also there when you come back |
+| The cells of the notebook, and your saved script | Local storage | so your scripts are also there when you come back |
 | The choices of [Online fitting](playground/fit.md), the display settings of the notebook, and what default files and notices you removed there | Local storage | so the pages stay as you set them |
 | The colour scheme you chose, and the release and stars of AUSAXS from GitHub | Local and session storage | the same; set by the theme of the site, [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) |
 
@@ -40,7 +40,7 @@ None of it is used to recognise you, and none of it leaves your computer.
 
 ## Deleting it
 
-**Clear all** in the file list of the playground deletes your files, and loading an example replaces your cells. The button below deletes everything the site keeps in your browser, Python included, which is downloaded again the next time you run it. Your browser's settings for the data of this site do the same.
+**Clear all** in the file list of the playground deletes your files, and loading an example replaces your cells, which are then kept as your saved script. The button below deletes everything the site keeps in your browser, Python included, which is downloaded again the next time you run it. Your browser's settings for the data of this site do the same.
 
 <div id="ausaxs-forget" class="ausaxs-forget">
   <p>Deleting the data of the site needs JavaScript; your browser's settings can do it too.</p>

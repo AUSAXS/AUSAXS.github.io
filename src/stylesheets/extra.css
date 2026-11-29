@@ -1551,9 +1551,41 @@
 }
 
 .md-typeset .ausaxs-playground__end {
+  position: relative;
   display: inline-flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+/* Material Design Icons content-save */
+.md-typeset .ausaxs-playground__save::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15 9H5V5h10m-3 14a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3m5-16H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4z"/></svg>');
+}
+
+/* A short message below the buttons at the end of the toolbar, such as that the script is saved, which fades */
+.md-typeset .ausaxs-playground__toast {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 3;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.45rem 0.7rem;
+  color: var(--md-default-bg-color);
+  background-color: var(--md-default-fg-color);
+  border-radius: 0.2rem;
+  box-shadow: var(--md-shadow-z2);
+  opacity: 1;
+  transition: opacity 500ms;
+  pointer-events: none;
+}
+
+.md-typeset .ausaxs-playground__toast[hidden] {
+  display: none;
+}
+
+.md-typeset .ausaxs-playground__toast--gone {
+  opacity: 0;
 }
 
 /* Material Design Icons cog */

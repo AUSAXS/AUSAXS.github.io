@@ -47,6 +47,7 @@
     };
     const VENDOR = new URL("../assets/external/cdn.jsdelivr.net/npm/", document.currentScript.src).href;
     const STORAGE = "ausaxs-playground-notebook";
+    const SAVED = "ausaxs-playground-saved"; // the saved script, one, as {cells, time}
 
     // CodeMirror, loaded once. The import map has to be in place before the first module is imported; nothing else
     // on the site imports modules into the page (the worker is a page of its own), so adding it now is in time.
@@ -89,6 +90,38 @@
             }
         },
         set(cells) { try { localStorage.setItem(STORAGE, JSON.stringify({ cells })); } catch { /* private window: not kept */ } },
+        // whether the cells are kept: they are as written
+        works() {
+            try {
+                const kept = JSON.parse(localStorage.getItem(STORAGE))?.cells;
+                return Array.isArray(kept);
+            } catch {
+                return false;
+            }
+        },
+    };
+
+    // The saved script, {cells, time}, in localStorage: the cells that loading a script replaced, when they were not
+    // an example or the saved script already (see Playground.keep), offered in the menu of scripts. The cells of the
+    // notebook are kept anyway (see storage), so the save button only says so.
+    const savedScript = {
+        get() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(SAVED));
+                const ok = Array.isArray(saved?.cells) && saved.cells.length && saved.cells.every((c) => typeof c === "string");
+                return ok ? { cells: saved.cells, time: Number(saved.time) || Date.now() } : null;
+            } catch {
+                return null;
+            }
+        },
+        set(cells) {
+            try {
+                localStorage.setItem(SAVED, JSON.stringify({ cells, time: Date.now() }));
+                return true;
+            } catch {
+                return false; // private window, or no room: not kept
+            }
+        },
     };
 
     // The example files the visitor hid, kept in localStorage (or for this page only, without it).
@@ -372,20 +405,26 @@
             // Run all, which turns into Stop while anything runs (see updateButtons)
             this.runAllButton = button("ausaxs-run__button ausaxs-playground__run", "Run all", "");
             this.runAllButton.addEventListener("click", () => this.busy ? this.stop() : this.runAll());
-            this.select = element("select", { className: "ausaxs-playground__select", title: "Replace the cells with an example; the first one is the starting notebook" },
-                element("option", { value: "", textContent: "Load an example…", selected: true, disabled: true }),
-                ...examples.map((example, i) => element("option", { value: String(i), textContent: example.name })));
-            this.select.setAttribute("aria-label", "Load an example");
-            this.select.addEventListener("change", () => this.loadExample());
+            this.select = element("select", { className: "ausaxs-playground__select", title: "Replace the cells with your saved script, or with an example; the first example is the starting notebook" });
+            this.select.setAttribute("aria-label", "Load a script");
+            this.select.addEventListener("change", () => this.loadScript());
+            this.renderSelect();
             this.status = element("span", { className: "ausaxs-playground__status" });
             this.status.setAttribute("aria-live", "polite");
             const scriptButton = iconButton("ausaxs-playground__button ausaxs-playground__icon ausaxs-playground__download", "Download the cells as a Python script, to run on your own computer", () => {
                 saveFile("ausaxs_notebook.py", script(this.cells.map((cell) => cell.code)), "text/x-python");
                 this.setStatus("Saved the cells as ausaxs_notebook.py");
             });
+            // the cells are kept on every change (see storage), so saving only writes them now, and says so
+            const saveButton = iconButton("ausaxs-playground__button ausaxs-playground__icon ausaxs-playground__save", "Save the script in this browser", () => {
+                this.save(true);
+                this.showToast(storage.works() ? "Script saved. It will be here when you come back to the site." : "This browser does not let the page keep the script: use the download button to keep a copy.");
+            });
+            this.toast = element("span", { className: "ausaxs-playground__toast", hidden: true });
+            this.toast.setAttribute("role", "status");
             const bar = this.bar = element("div", { className: "ausaxs-playground__bar" },
                 this.runAllButton, this.select, this.status,
-                element("span", { className: "ausaxs-playground__end" }, scriptButton, this.displayMenu()));
+                element("span", { className: "ausaxs-playground__end" }, saveButton, scriptButton, this.displayMenu(), this.toast));
             this.updateButtons();
 
             // the input of Add files, in the file list
@@ -403,7 +442,10 @@
             const imported = takeImport();
             if (imported) {
                 const question = "Replace the cells of your notebook with the code from Online fitting? Cancel adds the code below your cells instead.";
-                if (!this.edited() || confirm(question)) this.setCells(imported);
+                if (!this.edited() || confirm(question)) {
+                    this.keep();
+                    this.setCells(imported);
+                }
                 else for (const code of imported) this.add(code);
                 this.notice = "The code from Online fitting is loaded: press Run all to run it";
                 this.setStatus(this.notice);
@@ -413,6 +455,40 @@
         }
 
         setStatus(text) { this.status.textContent = text; }
+
+        // A message below the buttons at the end of the toolbar, which fades after a while.
+        showToast(text) {
+            clearTimeout(this.toastTimer);
+            this.toast.textContent = text;
+            this.toast.hidden = false;
+            this.toast.classList.remove("ausaxs-playground__toast--gone");
+            this.toastTimer = setTimeout(() => {
+                this.toast.classList.add("ausaxs-playground__toast--gone");
+                this.toastTimer = setTimeout(() => { this.toast.hidden = true; }, 600);
+            }, 4000);
+        }
+
+        // The menu of scripts: the saved script, if any, and the examples.
+        renderSelect() {
+            const saved = savedScript.get();
+            const when = saved && new Date(saved.time).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+            this.select.replaceChildren(
+                element("option", { value: "", textContent: "Load a script…", selected: true, disabled: true }),
+                saved ? element("optgroup", { label: "Your script" }, element("option", { value: "saved", textContent: `Saved script (${when})` })) : "",
+                element("optgroup", { label: "Examples" },
+                    ...this.examples.map((example, i) => element("option", { value: String(i), textContent: example.name }))));
+        }
+
+        // Before the cells are replaced: save them as the saved script, unless they are an example or the saved script
+        // already. Returns whether it saved them.
+        keep() {
+            const key = (cells) => cells.map((code) => code.trim()).join("\n\0");
+            const cells = this.cells.map((cell) => cell.code);
+            if (!this.edited() || key(cells) === key(savedScript.get()?.cells ?? [])) return false;
+            if (!savedScript.set(cells)) return false;
+            this.renderSelect();
+            return true;
+        }
 
         // The settings button, and the menu of display settings it opens below it (see displaySettings).
         displayMenu() {
@@ -514,11 +590,19 @@
             return cells.trim() && !this.examples.some((example) => key(example.cells) === cells);
         }
 
-        loadExample() {
-            const example = this.examples[Number(this.select.value)];
-            this.select.value = "";
-            if (this.edited() && !confirm(`Replace all cells with the example "${example.name}"? Your files are kept.`)) return;
-            this.setCells(example.cells);
+        // Load the script chosen in the menu. The cells it replaces are saved first, if they are not an example or the
+        // saved script already, so nothing is lost and there is nothing to ask; loading the saved script over such cells
+        // swaps the two.
+        loadScript() {
+            const choice = this.select.value;
+            const cells = choice === "saved" ? savedScript.get()?.cells : this.examples[Number(choice)]?.cells;
+            if (!cells) return this.renderSelect();
+            const kept = this.keep();
+            this.setCells(cells);
+            this.renderSelect(); // back to "Load a script…", with the time of the saved script
+            if (kept) this.showToast(choice === "saved"
+                ? "Saved script loaded. The cells you had are now the saved script."
+                : "The cells you had are saved: find them under Load a script, as the saved script.");
         }
 
         // Completion: jedi in the worker, with the live namespace of the notebook, or inferring from the code of this
