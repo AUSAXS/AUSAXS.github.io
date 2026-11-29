@@ -96,6 +96,39 @@
   background-repeat: no-repeat;
 }
 
+/* The lockup in the header (overrides/partials/header.html): mark and wordmark as one link, with the proportions of
+   the home-page lockup (.ausaxs-lockup), whose font-size the mark and the gap scale with. */
+.md-header__button.ausaxs-header-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin: 0.2rem 0 0.2rem 0.2rem;
+  padding: 0.4rem;
+  font-size: 0.95rem;
+}
+
+.ausaxs-header-logo__mark {
+  display: block;
+  width: 1.3em;
+  height: auto;
+  overflow: visible;
+}
+
+.ausaxs-header-logo__wordmark {
+  font-family: "Sora", var(--md-text-font-family), sans-serif;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+/* below the width where Material hides its logo, the menu button sits right before the lockup */
+@media screen and (max-width: 76.234375em) {
+  .md-header__button.ausaxs-header-logo {
+    margin-left: 0;
+    padding-left: 0.2rem;
+  }
+}
+
 .md-typeset ul li::marker,
 .md-typeset ol li::marker {
   color: var(--ausaxs-gold);

@@ -102,7 +102,6 @@ nav:
       - Developers:
           - Running the tests: documentation/developers/tests.md
       - Citing AUSAXS: documentation/citing.md
-  - About: about.md
 
 markdown_extensions:
   - admonition
@@ -162,6 +161,7 @@ plugins:
 
 # pages linked from elsewhere, such as the footer, rather than the navigation
 not_in_nav: |
+  /about.md
   /privacy.md
 
 validation:
