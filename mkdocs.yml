@@ -59,6 +59,7 @@ nav:
           - Precompiled executables: getting-started/precompiled-binaries.md
           - Compiling from source: getting-started/compiling.md
       - Why AUSAXS?: why-ausaxs.md
+      - Where AUSAXS is used: used-by.md
   - Applications:
       - Overview: applications/index.md
       - How AUSAXS works: applications/how-it-works.md

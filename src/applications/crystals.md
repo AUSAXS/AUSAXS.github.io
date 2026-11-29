@@ -13,7 +13,7 @@ hide:
 The Debye equation describes a sample of randomly oriented particles. A crystal therefore gives no Bragg spots, since every reflection is spread over all orientations. Instead, each set of lattice planes with spacing $d$ shows up as a peak at $q = 2\pi/d$ in the profile.
 
 ## Example
-Here we calculate the scattering of a silver nanoparticle of 201 atoms, about 2 nm across, [Ag_crystal.cif](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/Ag_crystal.cif), up to $q = 10$ Å⁻¹:
+Here we calculate the scattering of a small silver nanoparticle, [Ag_crystal.cif](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/Ag_crystal.cif), out to wide angles:
 
 === "Command line"
 
@@ -41,3 +41,5 @@ Here we calculate the scattering of a silver nanoparticle of 201 atoms, about 2 
 ![The scattering of the silver nanoparticle falls steeply at low q, followed by broad Bragg peaks that continue out to q = 10 inverse ångström.](../assets/figures/crystal-debye-dark.svg#only-dark){ width="100%" }
 
 For a worked example in Python, see the [crystal scattering example](https://github.com/AUSAXS/pyAUSAXS/blob/master/examples/5_crystal_scattering.py). Every option of `ausaxs debye` is listed in its [documentation](../documentation/cli/debye.md).
+
+**In Python:** the pyAUSAXS guide to [the plain Debye sum](../pyausaxs/scattering-profiles.md#the-plain-debye-sum) shows how to calculate the scattering of any set of atoms, from a file or from coordinate arrays.

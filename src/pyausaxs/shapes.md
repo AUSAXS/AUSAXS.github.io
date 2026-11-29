@@ -5,14 +5,35 @@ description: "Calculate the small-angle scattering of spheres, cylinders, ellips
 
 # Scattering from geometric shapes
 
-pyAUSAXS calculates the scattering of any homogeneous body you can describe with a function. The body is filled with the cells of a cubic lattice, each with a Gaussian form factor, the same representation as the grid excluded volume model. This works for shapes without an analytical form factor, and for combinations of shapes.
+pyAUSAXS calculates the scattering of any body of uniform density that you can describe with a function. This works for shapes without an analytical form factor, and for combinations of shapes.
+
+## Uniform densities
+A shape here is a _uniform density_: the scattering length density is the same everywhere inside the body, and zero outside. To calculate its scattering, pyAUSAXS fills the body with the cells of a cubic lattice. A lattice of point scatterers would not be uniform, however: it is mostly empty space between the points, and those gaps scatter too, adding features at high q that the real body does not have. Each cell therefore carries a space-filling Gaussian spherical form factor, a smooth blob with the volume of the cell, so that neighbouring cells blend into one continuous density. This is the same representation as the grid excluded volume model of [SAXS profiles](scattering-profiles.md#excluded-volume-models), which describes the volume a molecule takes from the solvent.
 
 ??? example "Plotting helper"
 
-    The examples on this page draw their plots with this function, so that they show only the pyAUSAXS calls. It runs by itself before them.
+    The examples on this page draw their plots and shapes with these functions, so that they show only the pyAUSAXS calls. It runs by itself before them.
 
     ```python {.run .setup}
+    import numpy as np
     import matplotlib.pyplot as plt
+
+    def draw(bodies, step=3):
+        """Draw a dict {label: Lattice} of bodies as their cells, with a quarter cut away to show the inside.
+        step: draw only every step-th cell along each axis, so the cells stay visible
+        """
+        fig = plt.figure(figsize=(3.5*len(bodies), 3.8))
+        fig.subplots_adjust(left=0, right=1, bottom=0, top=0.92, wspace=0)
+        for i, (label, body) in enumerate(bodies.items()):
+            sites = np.round(body.cells/body.spacing).astype(int)
+            x, y, z = body.cells[np.all(sites % step == 0, axis=1) & ~((body.cells[:, 0] > 0) & (body.cells[:, 1] < 0))].T
+            ax = fig.add_subplot(1, len(bodies), i + 1, projection="3d")
+            ax.scatter(x, y, z, s=4, c=np.sqrt(x**2 + y**2 + z**2), cmap="viridis", depthshade=False)
+            ax.set_box_aspect((np.ptp(x), np.ptp(y), np.ptp(z)))
+            ax.view_init(elev=20, azim=-60)
+            ax.set_title(label)
+            ax.set_axis_off()
+        plt.show()
 
     def plot(x=None, curves=None, data=None, reference=None, logx=False, logy=True, xlabel="q [Å⁻¹]", ylabel="I(q)", **style):
         """Plot a curve, or a dict {label: curve} of curves, against x.
@@ -75,8 +96,13 @@ ellipsoid = ausaxs.shape.lattice(lambda x, y, z: (x/20)**2 + (y/30)**2 + (z/50)*
 # a hollow sphere: a shell between 25 and 30 Å
 shell = ausaxs.shape.lattice(lambda x, y, z: (x**2 + y**2 + z**2 <= 30**2) & (x**2 + y**2 + z**2 >= 25**2), extent=30)
 
+bodies = {"cylinder": cylinder, "ellipsoid": ellipsoid, "hollow sphere": shell}
+draw(bodies)
+```
+Their profiles, normalised at q = 0:
+```python {.run .continue}
 profiles = {}
-for name, body in [("cylinder", cylinder), ("ellipsoid", ellipsoid), ("hollow sphere", shell)]:
+for name, body in bodies.items():
     _, I = body.debye(q)
     profiles[name] = I/I[0]
 plot(q, profiles, ylabel="I(q)/I(0)")
@@ -115,6 +141,18 @@ body = ausaxs.shape.Lattice(cells, spacing=1)
 q, I = body.debye()
 print(len(body), body.volume)
 ```
+
+## Shapes from points: Shape2SAS
+[Shape2SAS](https://github.com/andreashlarsen/Shape2SAS) ([Larsen et al., 2023](https://doi.org/10.1107/S1600576723005848)) calculates the scattering of shapes too, but with another philosophy. It fills a shape with randomly placed points, and sums their scattering with the Debye equation, for which it can use AUSAXS. Each point samples the density of the body, rather than filling a part of it:
+
+| | pyAUSAXS lattices | Shape2SAS |
+|---|---|---|
+| The body | Cells of a lattice, which together form a continuous, uniform density | Random points, which sample the density |
+| At high q | Follows the exact profile, as far as the lattice resolves the surface | Levels off where the finite number of points shows, unless many points are used |
+| Each run | Gives the same result | Varies a little, with the random points |
+| Built for | Any shape given as a function, as part of your own Python code | Models assembled from geometric subunits of different contrasts, with polydispersity, structure factors and simulated noisy data, from the command line, a web app or [SasView](https://www.sasview.org/) |
+
+For a homogeneous body at high q, the lattice is the more accurate. For a quick model of a particle with several parts, or simulated data to plan an experiment, Shape2SAS has more of the pieces ready.
 
 ## Next steps
 - For atomic structures instead of homogeneous bodies, see [SAXS profiles](scattering-profiles.md).

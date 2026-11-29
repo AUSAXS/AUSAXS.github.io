@@ -46,3 +46,5 @@ Here we fit the structure of hen egg-white lysozyme, [2epe.pdb](https://raw.gith
 ![The fitted SAXS profile of lysozyme follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/saxs-fit-dark.svg#only-dark){ width="100%" }
 
 For a worked example on real data, see the [proteins tutorial](https://sastutorials.org/Proteins/Proteins.html). Every option of `ausaxs saxs` is listed in its [documentation](../documentation/cli/fit.md).
+
+**In Python:** the pyAUSAXS guides to [SAXS profiles](../pyausaxs/scattering-profiles.md) and [fitting data](../pyausaxs/fitting.md) show the practical details, such as the hydration shell and the excluded volume models.

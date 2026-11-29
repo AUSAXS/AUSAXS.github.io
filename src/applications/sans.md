@@ -46,4 +46,6 @@ Here we fit the structure of bovine serum albumin, [4f5s.pdb](https://www.sasbdb
 ![The fitted SANS profile of BSA in D₂O follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/sans-fit.svg#only-light){ width="100%" }
 ![The fitted SANS profile of BSA in D₂O follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/sans-fit-dark.svg#only-dark){ width="100%" }
 
-For a measurement in another H₂O/D₂O mixture, pass its D₂O fraction with `solv --d2o`, e.g. `solv --d2o 0.42`; the default is 1, pure D₂O. Every option of `ausaxs sans`, including the composition of the solvent, is listed in its [documentation](../documentation/cli/sans.md).
+Every option of `ausaxs sans`, including the D₂O fraction of the solvent, is listed in its [documentation](../documentation/cli/sans.md).
+
+**In Python:** the pyAUSAXS guide to [SANS profiles](../pyausaxs/scattering-profiles.md#sans-profiles) shows how to set up the radiation and the solvent.

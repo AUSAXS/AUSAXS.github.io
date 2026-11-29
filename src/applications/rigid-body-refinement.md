@@ -30,7 +30,7 @@ Since the data hold only low-resolution information, a good fit does not prove t
 > [!TIP]
 > We highly recommend the [graphical interface](https://sastutorials.org/RigidBody/RigidBodyGUI.html) for rigid-body refinement. It lets you define the bodies, constraints and symmetries visually and writes the configuration script for you, which makes setting up a refinement much simpler than writing the script by hand.
 
-Here we build the dimer of the SARS-CoV-2 main protease from a single chain, [SASDJG5_single.pdb](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/SASDJG5_single.pdb), by refining a two-fold symmetry against a SAXS measurement of the dimer, [SASDJG5.dat](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/SASDJG5.dat). Save the following script as `dimer.conf`. It declares the symmetry, keeps the centres of mass of the two copies within 30 Å of each other, and runs 1000 steps:
+Here we build the dimer of the SARS-CoV-2 main protease from a single chain, [SASDJG5_single.pdb](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/SASDJG5_single.pdb), by refining a two-fold symmetry against a SAXS measurement of the dimer, [SASDJG5.dat](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/SASDJG5.dat). Save the following script as `dimer.conf`. It declares the symmetry, keeps the two copies close to each other, and runs the refinement:
 
 ```
 output output/dimer
@@ -76,9 +76,11 @@ save dimer.pdb
     fit = rb.run() # columns q, I, I_err, I_fit
     ```
 
-Before refinement, the two copies sit too far apart to fit the data; the refined dimer fits it well. Each run follows its own random path, so the final $\chi^2$ varies a little from run to run.
+Before refinement, the two copies sit too far apart to fit the data; the refined dimer fits it well.
 
 ![Before refinement, the two copies of the monomer sit too far apart and fit the data poorly; the refined dimer follows the measured data across the full q range.](../assets/figures/rigidbody-fit.svg#only-light){ width="100%" }
 ![Before refinement, the two copies of the monomer sit too far apart and fit the data poorly; the refined dimer follows the measured data across the full q range.](../assets/figures/rigidbody-fit-dark.svg#only-dark){ width="100%" }
 
 For a walkthrough in the graphical interface, see the [rigid-body tutorial](https://sastutorials.org/RigidBody/RigidBodyGUI.html). Every option of `ausaxs rigidbody`, and every element of the configuration scripts, is listed in its [documentation](../documentation/cli/rigidbody.md).
+
+**In Python:** the pyAUSAXS reference for [rigid-body refinement](../pyausaxs/reference/rigidbody.md) shows how to run and follow a refinement from a script.

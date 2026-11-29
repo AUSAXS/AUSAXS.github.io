@@ -15,7 +15,7 @@ Since the pattern is calculated from the actual atoms of the particle, the broad
 The pattern is calculated as a function of $q$, which is related to the scattering angle by $q = \frac{4\pi}{\lambda}\sin\theta$.
 
 ## Example
-Here we calculate the Cu Kα powder pattern of a silver nanoparticle of 201 atoms, about 2 nm across, [Ag_crystal.cif](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/Ag_crystal.cif):
+Here we calculate the powder pattern of a small silver nanoparticle, [Ag_crystal.cif](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/Ag_crystal.cif), for Cu Kα radiation:
 
 === "Command line"
 
@@ -44,6 +44,6 @@ Here we calculate the Cu Kα powder pattern of a silver nanoparticle of 201 atom
 ![The powder pattern of the silver nanoparticle shows broad peaks, the strongest near 38 degrees with a shoulder near 44 degrees, followed by weaker peaks near 65, 78 and 114 degrees.](../assets/figures/powder-pattern.svg#only-light){ width="100%" }
 ![The powder pattern of the silver nanoparticle shows broad peaks, the strongest near 38 degrees with a shoulder near 44 degrees, followed by weaker peaks near 65, 78 and 114 degrees.](../assets/figures/powder-pattern-dark.svg#only-dark){ width="100%" }
 
-The peaks are broad because the particle is only about 2 nm across.
+The peaks are broad because the particle is so small. Every option of `ausaxs debye` is listed in its [documentation](../documentation/cli/debye.md).
 
-Every option of `ausaxs debye` is listed in its [documentation](../documentation/cli/debye.md).
+**In Python:** the pyAUSAXS guide to [the plain Debye sum](../pyausaxs/scattering-profiles.md#the-plain-debye-sum) shows how to calculate the scattering of any set of atoms, from a file or from coordinate arrays.

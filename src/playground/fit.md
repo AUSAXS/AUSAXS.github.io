@@ -27,10 +27,6 @@ Fit an atomic structure to a SAXS measurement, or calculate its SAXS profile, wi
   <p class="ausaxs-playground__fallback">Online fitting needs JavaScript to run AUSAXS in your browser.</p>
 </div>
 
-## Files and next steps
-
-**Files.** The structure can be a PDB, mmCIF or XYZ file. The dataset is a text file with columns q, I and the error of I; the unit of q, Å⁻¹ or nm⁻¹, is guessed from its values, or set under **Options**. Without a dataset, AUSAXS calculates the profile of the structure from q = 10⁻⁴ to 0.5 Å⁻¹. The fitted curve can be downloaded as a text file with columns q, I, its error and the fit.
-
-**Going further.** **Open in notebook** opens the Python code of the fit in the [Python notebook](notebook.md), to change it or build on it, and **Download script** saves it to run on your own computer. The [fitting guide](../pyausaxs/fitting.md) explains the fit in more detail. The first fit downloads Python and AUSAXS, about 25 MB, which can take a minute; after that the browser keeps them. Large structures are slower here than with the [installed AUSAXS](../getting-started/installation.md), which also has the GUI and the command-line tools.
+**Open in notebook** continues with the Python code of the fit in the [Python notebook](notebook.md), and **Download script** saves it to run on your own computer. The first fit downloads Python and AUSAXS, about 25 MB. The web version runs on a single thread and has no GPU support, so for large structures, use the [installed AUSAXS](../getting-started/installation.md).
 
 If you use the results in published work, please [cite AUSAXS](../documentation/citing.md).
