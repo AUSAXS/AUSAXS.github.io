@@ -83,7 +83,7 @@
             { tag: [cm.tags.punctuation, cm.tags.bracket], color: color("punctuation") },
         ]);
         const theme = cm.EditorView.theme({
-            "&": { height: "100%", fontSize: "0.85em", color: "var(--md-code-fg-color)", backgroundColor: "var(--md-code-bg-color)" },
+            "&": { fontSize: "0.85em", color: "var(--md-code-fg-color)", backgroundColor: "var(--md-code-bg-color)" },
             "&.cm-focused": { outline: "none" },
             ".cm-scroller": { fontFamily: "var(--md-code-font-family)", lineHeight: "1.6" },
             ".cm-content": { caretColor: "var(--md-code-fg-color)", padding: "0.6em 0" },
@@ -129,7 +129,7 @@
             output.setAttribute("aria-label", "Output");
             this.output = new this.python.Output(output, true);
             this.files = element("div", { className: "ausaxs-playground__files" });
-            root.replaceChildren(bar, element("div", { className: "ausaxs-playground__panes" }, this.editorBox, output), this.files);
+            root.replaceChildren(bar, this.editorBox, this.files, output);
 
             this.root = root;
             current = this; // receives the files dropped on the window
@@ -251,6 +251,9 @@
                 });
                 if (reply.stopped) return;
                 this.output.done(reply);
+                // the output is below the editor: bring it into view if it starts below the window
+                const output = this.output.element;
+                if (output.getBoundingClientRect().top > window.innerHeight - 64) output.scrollIntoView({ behavior: "smooth", block: "start" });
                 const seconds = ((performance.now() - started) / 1000).toFixed(1);
                 this.setStatus(reply.error ? "Failed" : `Done in ${seconds} s`);
                 await this.request({ op: "list" });
