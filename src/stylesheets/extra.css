@@ -2135,6 +2135,14 @@
   opacity: 0.9;
 }
 
+/* Citing · About · Privacy under the license notice, with dots large enough to read as separators */
+.md-footer-meta .ausaxs-footer-links__dot {
+  margin: 0 0.45em;
+  font-size: 1.4em;
+  line-height: 0;
+  vertical-align: -0.1em;
+}
+
 .md-footer-meta .ausaxs-sponsors__label {
   color: var(--md-footer-fg-color--lighter);
   font-size: 0.6rem;
