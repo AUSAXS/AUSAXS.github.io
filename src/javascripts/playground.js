@@ -124,6 +124,9 @@
         },
     };
 
+    // The cells of a script, as one string to compare, ignoring blank space around each cell.
+    const scriptKey = (cells) => cells.map((code) => code.trim()).join("\n\0");
+
     // The example files the visitor hid, kept in localStorage (or for this page only, without it).
     const HIDDEN = "ausaxs-playground-hidden";
     const hiddenExamples = {
@@ -472,19 +475,31 @@
         renderSelect() {
             const saved = savedScript.get();
             const when = saved && new Date(saved.time).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+            this.placeholder = element("option", { value: "", disabled: true, hidden: true }); // the label of the menu, not in its list
             this.select.replaceChildren(
-                element("option", { value: "", textContent: "Load a script…", selected: true, disabled: true, hidden: true }), // the label, not in the list
+                this.placeholder,
                 saved ? element("optgroup", { label: "Your script" }, element("option", { value: "saved", textContent: `Saved script (${when})` })) : "",
                 element("optgroup", { label: "Examples" },
                     ...this.examples.map((example, i) => element("option", { value: String(i), textContent: example.name }))));
+            this.showCurrent();
+        }
+
+        // The menu shows what the cells are: an example, the saved script, or else "Custom script" ("Load a script…"
+        // while there are none). Called whenever the cells are kept, so it follows the typing.
+        showCurrent() {
+            const cells = scriptKey(this.cells.map((cell) => cell.code));
+            const example = this.examples.findIndex((e) => scriptKey(e.cells) === cells);
+            const saved = savedScript.get();
+            const value = example >= 0 ? String(example) : saved && scriptKey(saved.cells) === cells ? "saved" : "";
+            this.placeholder.textContent = cells.trim() ? "Custom script" : "Load a script…";
+            this.select.value = value;
         }
 
         // Before the cells are replaced: save them as the saved script, unless they are an example or the saved script
         // already. Returns whether it saved them.
         keep() {
-            const key = (cells) => cells.map((code) => code.trim()).join("\n\0");
             const cells = this.cells.map((cell) => cell.code);
-            if (!this.edited() || key(cells) === key(savedScript.get()?.cells ?? [])) return false;
+            if (!this.edited() || scriptKey(cells) === scriptKey(savedScript.get()?.cells ?? [])) return false;
             if (!savedScript.set(cells)) return false;
             this.renderSelect();
             return true;
@@ -537,11 +552,15 @@
             this.cells = codes.map((code) => new Cell(this, code));
             this.cellBox.append(...this.cells.map((cell) => cell.element));
             if (save) this.save(true);
+            else this.showCurrent();
         }
 
         save(now = false) {
             clearTimeout(this.saving);
-            const write = () => storage.set(this.cells.map((cell) => cell.code));
+            const write = () => {
+                storage.set(this.cells.map((cell) => cell.code));
+                this.showCurrent();
+            };
             if (now) write();
             else this.saving = setTimeout(write, 300);
         }
@@ -585,9 +604,8 @@
 
         // whether the cells differ from every example
         edited() {
-            const key = (cells) => cells.map((code) => code.trim()).join("\n\0");
-            const cells = key(this.cells.map((cell) => cell.code));
-            return cells.trim() && !this.examples.some((example) => key(example.cells) === cells);
+            const cells = scriptKey(this.cells.map((cell) => cell.code));
+            return cells.trim() && !this.examples.some((example) => scriptKey(example.cells) === cells);
         }
 
         // Load the script chosen in the menu. The cells it replaces are saved first, if they are not an example or the
@@ -599,7 +617,7 @@
             if (!cells) return this.renderSelect();
             const kept = this.keep();
             this.setCells(cells);
-            this.renderSelect(); // back to "Load a script…", with the time of the saved script
+            this.renderSelect(); // with the time of the saved script, showing what is loaded now
             if (kept) this.showToast(choice === "saved"
                 ? "Saved script loaded. The cells you had are now the saved script."
                 : "The cells you had are saved: find them under Load a script, as the saved script.");
