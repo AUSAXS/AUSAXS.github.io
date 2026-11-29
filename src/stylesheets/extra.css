@@ -1311,16 +1311,16 @@
 }
 
 .md-typeset .ausaxs-local__icon {
-  --md-icon-size: 3.4rem;
+  --md-icon-size: 2.6rem;
   flex: none;
-  height: 3.4rem;
+  height: 2.6rem;
   color: var(--ausaxs-gold-text);
 }
 
 @media screen and (max-width: 44.9375em) {
   .md-typeset .ausaxs-local__icon {
-    --md-icon-size: 2.6rem;
-    height: 2.6rem;
+    --md-icon-size: 2.2rem;
+    height: 2.2rem;
   }
 }
 
