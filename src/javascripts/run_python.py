@@ -6,6 +6,9 @@ page can have several chains, and a new page starts over. A fresh namespace firs
 (```python {.run .setup}), such as the plotting helpers the examples call. The AUSAXS backend is shared by all of them, and its settings are global, so every block starts with the default
 settings: otherwise a block would depend on which blocks ran before it, and a re-run of an earlier block would quietly
 use the settings of a later one. The blocks are written so that each sets the settings it needs.
+
+The playground (playground.js) is a notebook instead: its cells continue one namespace, and keep the settings of the
+cells before them (keep_settings), in its own working directory (cwd).
 """
 
 import base64
@@ -29,22 +32,26 @@ _namespaces = {}  # chain -> its namespace, for the chains of the current page
 _page = None
 
 
-def _namespace(page, chain, fresh):
+def _namespace(page, chain, fresh, cwd):
+    """The namespace of a chain, and whether it is new."""
     global _page
     if page != _page:
         _page = page
         _namespaces.clear()
-    if fresh or chain not in _namespaces:
+    new = fresh or chain not in _namespaces
+    if new:
         _namespaces[chain] = {"__name__": "__main__"}
-        os.chdir(HOME)
-    return _namespaces[chain]
+        os.chdir(cwd or HOME)
+    return _namespaces[chain], new
 
 
-def _reset_backend():
-    """Fresh settings, and AUSAXS's output back on stdout, in case a block failed while it was redirected."""
+def _reset_backend(settings=True):
+    """Fresh settings, unless not settings, and AUSAXS's output back on stdout, in case a block failed while it was
+    redirected."""
     ausaxs = sys.modules.get("pyausaxs")
     if ausaxs is not None:
-        ausaxs.settings.reset()
+        if settings:
+            ausaxs.settings.reset()
         ausaxs.reset_output_callback()
     if "matplotlib.pyplot" in sys.modules:
         sys.modules["matplotlib.pyplot"].close("all")
@@ -121,12 +128,13 @@ def _is_plot(value):
     return bool(items) and all(type(item).__module__.startswith("matplotlib.") for item in items)
 
 
-async def run(code, page, chain, fresh, setup):
+async def run(code, page, chain, fresh, setup, keep_settings=False, cwd=None):
     """Run one block in the namespace of chain `chain` of page `page`, which is new if `fresh`, as for a standalone
-    block; a new namespace first runs the code `setup`. Like a notebook, the value of a final expression is printed,
-    unless it is a plot."""
-    namespace = _namespace(page, chain, fresh)
-    _reset_backend()
+    block; a new namespace first runs the code `setup`, in the directory `cwd` (default HOME). A block that continues a
+    namespace starts with the default settings, unless `keep_settings`. Like a notebook, the value of a final expression
+    is printed, unless it is a plot."""
+    namespace, new = _namespace(page, chain, fresh, cwd)
+    _reset_backend(settings=new or not keep_settings)
     error = result = None
     try:
         if fresh and setup:

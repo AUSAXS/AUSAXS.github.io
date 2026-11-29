@@ -1210,7 +1210,7 @@
 }
 
 .md-typeset .ausaxs-run__output pre,
-.md-typeset .ausaxs-playground__output pre {
+.md-typeset .ausaxs-cell__output pre {
   margin: 0;
   font-size: 0.75em;
   white-space: pre-wrap;
@@ -1221,13 +1221,13 @@
 
 .md-typeset .ausaxs-run__output pre + pre,
 .md-typeset .ausaxs-run__output img,
-.md-typeset .ausaxs-playground__output pre + pre,
-.md-typeset .ausaxs-playground__output img {
+.md-typeset .ausaxs-cell__output pre + pre,
+.md-typeset .ausaxs-cell__output img {
   margin-top: 0.5rem;
 }
 
 .md-typeset .ausaxs-run__output img,
-.md-typeset .ausaxs-playground__output img {
+.md-typeset .ausaxs-cell__output img {
   display: block;
   max-width: 100%;
   background: #fff; /* matplotlib figures are drawn on white */
@@ -1322,6 +1322,16 @@
   border: 1px solid var(--ausaxs-code-border);
 }
 
+/* the toolbar stays in view, below the header, while the cells scroll past; not on phones, where it wraps into a block
+   that would cover much of the screen */
+@media screen and (min-width: 45em) {
+  .md-typeset .ausaxs-playground__bar {
+    position: sticky;
+    top: 2.4rem;
+    z-index: 2;
+  }
+}
+
 .md-typeset .ausaxs-playground__bar {
   display: flex;
   flex-wrap: wrap;
@@ -1403,44 +1413,160 @@
   --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>');
 }
 
+.md-typeset .ausaxs-playground__reset::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.95 8.95 0 0 0 13 21a9 9 0 0 0 0-18z"/></svg>');
+}
+
+.md-typeset .ausaxs-playground__clear::before,
+.md-typeset .ausaxs-cell__delete::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 4h-3.5l-1-1h-5l-1 1H5v2h14M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6z"/></svg>');
+}
+
+.md-typeset .ausaxs-playground__add::before,
+.md-typeset .ausaxs-cell__add::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>');
+}
+
+.md-typeset .ausaxs-cell__up::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>');
+}
+
+.md-typeset .ausaxs-cell__down::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 4h2v12l5.5-5.5 1.42 1.42L12 19.84l-7.92-7.92L5.5 10.5 11 16z"/></svg>');
+}
+
 .md-typeset .ausaxs-playground__status {
-  flex: 1 1 12rem;
+  flex: 1 1 10rem;
   min-width: 0;
   color: var(--md-default-fg-color--light);
 }
 
-/* Stacked: the editor, which grows with the code up to a limit and then scrolls, the files, and the output, full
-   width for wide figures */
-.md-typeset .ausaxs-playground__editor,
-.md-typeset .ausaxs-playground__files,
-.md-typeset .ausaxs-playground__output {
-  border: 1px solid var(--ausaxs-code-border);
-  border-top: none;
+.md-typeset .ausaxs-playground__end {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.md-typeset .ausaxs-playground__editor {
+.md-typeset .ausaxs-playground__files {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.7rem;
+  border: 1px solid var(--ausaxs-code-border);
+  border-top: none;
+  border-radius: 0 0 0.2rem 0.2rem;
+}
+
+/* The cells, one below the other: a bar with the run button, the label and the actions, the editor, which grows with
+   the code up to a limit and then scrolls, and the output below it, full width for wide figures */
+.md-typeset .ausaxs-playground__cells {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+}
+
+.md-typeset .ausaxs-cell {
+  border: 1px solid var(--ausaxs-code-border);
+  border-radius: 0.2rem;
+  scroll-margin-top: 4.5rem;
+  transition: box-shadow 125ms;
+}
+
+.md-typeset .ausaxs-cell:focus-within {
+  box-shadow: 0 0 0 1px var(--ausaxs-gold-line);
+}
+
+.md-typeset .ausaxs-cell--running {
+  box-shadow: 0 0 0 2px var(--ausaxs-gold-line);
+}
+
+.md-typeset .ausaxs-cell__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.3rem;
+  font-size: 0.65rem;
+  background-color: var(--md-code-bg-color);
+  border-bottom: 1px solid var(--ausaxs-code-border);
+}
+
+.md-typeset .ausaxs-cell__run,
+.md-typeset .ausaxs-cell__action {
+  display: inline-flex;
+  padding: 0.3rem;
+  color: var(--md-default-fg-color--light);
+  border-radius: 0.2rem;
+  cursor: pointer;
+  transition: color 125ms, background-color 125ms;
+}
+
+.md-typeset .ausaxs-cell__run {
+  color: var(--ausaxs-gold-text);
+}
+
+.md-typeset .ausaxs-cell__run:hover,
+.md-typeset .ausaxs-cell__action:hover {
+  color: var(--ausaxs-gold-text);
+  background-color: var(--ausaxs-gold-soft);
+}
+
+.md-typeset .ausaxs-cell__run::before,
+.md-typeset .ausaxs-cell__action::before {
+  content: "";
+  width: 0.9rem;
+  height: 0.9rem;
+  background-color: currentcolor;
+  -webkit-mask: var(--ausaxs-icon) center / contain no-repeat;
+  mask: var(--ausaxs-icon) center / contain no-repeat;
+}
+
+.md-typeset .ausaxs-cell__run::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 12"><path d="M0 0L10 6L0 12z"/></svg>');
+  width: 0.75rem;
+}
+
+.md-typeset .ausaxs-cell__label {
+  font-family: var(--md-code-font-family);
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .ausaxs-cell__spacer {
+  flex: 1;
+}
+
+/* the actions of a cell show when it is hovered or focused, and always on touch screens */
+@media (hover: hover) {
+  .md-typeset .ausaxs-cell__action {
+    opacity: 0;
+  }
+
+  .md-typeset .ausaxs-cell:hover .ausaxs-cell__action,
+  .md-typeset .ausaxs-cell:focus-within .ausaxs-cell__action {
+    opacity: 1;
+  }
+}
+
+.md-typeset .ausaxs-cell__editor {
   background-color: var(--md-code-bg-color);
 }
 
-.md-typeset .ausaxs-playground__editor .cm-editor {
+.md-typeset .ausaxs-cell__editor .cm-editor {
   max-height: 70vh;
 }
 
-.md-typeset .ausaxs-playground__editor .cm-scroller {
+.md-typeset .ausaxs-cell__editor .cm-scroller {
   overflow: auto;
 }
 
-.md-typeset .ausaxs-playground__editor .cm-content,
-.md-typeset .ausaxs-playground__editor .cm-gutter {
-  min-height: 16rem;
+.md-typeset .ausaxs-cell__editor .cm-content,
+.md-typeset .ausaxs-cell__editor .cm-gutter {
+  min-height: 3.5rem;
 }
 
-.md-typeset .ausaxs-playground__textarea {
+.md-typeset .ausaxs-cell__textarea {
   display: block;
   box-sizing: border-box;
   width: 100%;
-  height: 24rem;
-  padding: 0.6em 1em;
+  padding: 0.5em 1em;
   font-family: var(--md-code-font-family);
   font-size: 0.85em;
   line-height: 1.6;
@@ -1452,26 +1578,20 @@
   outline: none;
 }
 
-.md-typeset .ausaxs-playground__output {
-  scroll-margin-top: 4.5rem; /* below the header, when it is scrolled into view after a run */
-  min-height: 4rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: 0 0 0.2rem 0.2rem;
-}
-
-.md-typeset .ausaxs-playground__output:empty::before {
-  content: "The output and figures of your code appear here.";
-  font-size: 0.7rem;
-  color: var(--md-default-fg-color--lighter);
+.md-typeset .ausaxs-cell__output {
+  padding: 0.5rem 0.8rem;
+  border-top: 1px solid var(--ausaxs-code-border);
 }
 
 /* long printed output scrolls on its own, as in the examples, but with more room */
-.md-typeset .ausaxs-playground__output pre {
+.md-typeset .ausaxs-cell__output pre {
   max-height: 32em;
 }
 
-.md-typeset .ausaxs-playground__files {
-  padding: 0.5rem 0.8rem;
+.md-typeset .ausaxs-playground__add-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.8rem;
   font-size: 0.7rem;
 }
 

@@ -7,14 +7,21 @@
 //
 // Messages in:  {id, code, page, chain, fresh, setup}, run one block in the namespace of a chain of blocks of page, a
 //               new one if fresh, which first runs the code setup (see run_python.py).
-//               {id, op: "write", name, data}, {id, op: "remove", name}, {id, op: "list"}: write the bytes data to the
-//               file name of the working directory, remove it, or only list the files there. The playground
-//               (playground.js) uploads files this way; they stay in the memory of this worker.
-//               {id, op: "read", name}: the bytes of a file of the working directory, to download it.
+//               The playground (playground.js) adds keepSettings, to keep the settings of the blocks before it in the
+//               namespace, as in a notebook, and playground: true, to run in the playground folder (see below).
+//               {id, op: "open" | "list"}: only list the files of the playground folder, opening it if need be.
+//               {id, op: "write", name, data}, {id, op: "remove", name}: write the bytes data to the file name of the
+//               playground folder, or remove it. {id, op: "clear"}: remove everything there.
+//               {id, op: "read", name}: the bytes of a file of the playground folder, to download it.
 // Messages out: {id, type: "status", text}, {id, type: "stdout" | "stderr", text} for each line printed,
 //               {id, type: "done", error, figures}, with error null or a traceback, and figures data: URLs, of PNG images or
-//               of animated GIFs. For the file operations, {id, type: "done", error, files} with the files of the working
-//               directory, [{name, size, example}], and for "read" {id, type: "done", error, data}.
+//               of animated GIFs. A run in the playground folder and the file operations also give the files of the
+//               folder, files: [{name, size, example}], and whether it is kept, persistent; "read" gives data instead.
+//
+// The playground folder is the working directory of the playground: home/playground, kept in the IndexedDB of the site
+// (Emscripten's IDBFS), so the files there survive a reload; they never leave the browser. It is opened by the first
+// message of the playground, and saved after every change to it. The example files are copied into it whenever they
+// are missing. Without IndexedDB (some private windows), it is kept in memory only, and persistent is false.
 //
 // The first run downloads some 25 MB (Pyodide, numpy, matplotlib, pyAUSAXS), which can take a minute. Those files never
 // change at their URL, so they are kept in the Cache Storage of the site (see cachedFetch) rather than left to the HTTP
@@ -127,35 +134,90 @@ async function start() {
     return { pyodide, run: helper.get("run"), home };
 }
 
-// The files of the working directory, without its folders.
-function listFiles({ pyodide, home }) {
-    return pyodide.FS.readdir(home)
-        .map((name) => ({ name, stat: pyodide.FS.stat(`${home}/${name}`) }))
+// The files of a folder, without its folders.
+function listFiles(pyodide, dir) {
+    return pyodide.FS.readdir(dir)
+        .map((name) => ({ name, stat: pyodide.FS.stat(`${dir}/${name}`) }))
         .filter(({ stat }) => pyodide.FS.isFile(stat.mode))
         .map(({ name, stat }) => ({ name, size: stat.size, example: FILES.includes(name) }))
         .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-// A file operation of the playground, on a file name of the working directory: its name only, no path.
-function fileOperation(python, { id, op, name, data }) {
-    const { pyodide, home } = python;
-    if (op !== "list" && (!name || name.includes("/") || name === "." || name === "..")) throw new Error(`not a file name: ${name}`);
-    const path = `${home}/${name}`;
-    if (op === "read") return post(id, "done", { error: null, data: pyodide.FS.readFile(path) });
-    if (op === "write") pyodide.FS.writeFile(path, data);
-    else if (op === "remove") pyodide.FS.unlink(path);
-    else if (op !== "list") throw new Error(`unknown operation: ${op}`);
-    post(id, "done", { error: null, files: listFiles(python) });
+const syncfs = (FS, populate) => new Promise((resolve, reject) => FS.syncfs(populate, (e) => e ? reject(e) : resolve()));
+
+// The playground folder (see the top), opened once per worker, with the example files that are missing.
+async function openFolder(python) {
+    const { pyodide: { FS }, home } = python;
+    if (!python.folder) {
+        const dir = `${home}/playground`;
+        FS.mkdirTree(dir);
+        try {
+            FS.mount(FS.filesystems.IDBFS, {}, dir);
+            await syncfs(FS, true);
+            python.persistent = true;
+        } catch (e) {
+            console.warn("The playground folder cannot be kept in this browser:", e);
+            python.persistent = false;
+        }
+        python.folder = dir;
+    }
+    for (const name of FILES) {
+        const path = `${python.folder}/${name}`;
+        if (!FS.analyzePath(path).exists) FS.writeFile(path, FS.readFile(`${home}/${name}`));
+    }
+    return python.folder;
+}
+
+async function saveFolder(python) {
+    if (!python.persistent) return;
+    try {
+        await syncfs(python.pyodide.FS, false);
+    } catch (e) {
+        console.warn("The playground folder could not be saved:", e);
+    }
+}
+
+// The files of the playground folder, without its folders, and whether they are kept.
+const folderState = (python) => ({ files: listFiles(python.pyodide, python.folder), persistent: python.persistent });
+
+function removeTree(FS, dir) {
+    for (const name of FS.readdir(dir)) {
+        if (name === "." || name === "..") continue;
+        const path = `${dir}/${name}`;
+        if (FS.isDir(FS.lstat(path).mode)) {
+            removeTree(FS, path);
+            FS.rmdir(path);
+        } else FS.unlink(path);
+    }
+}
+
+// A file operation of the playground, on a file name of its folder: its name only, no path.
+async function fileOperation(python, { id, op, name, data }) {
+    const { FS } = python.pyodide;
+    const dir = await openFolder(python);
+    const named = ["read", "write", "remove"].includes(op);
+    if (named && (!name || name.includes("/") || name === "." || name === "..")) throw new Error(`not a file name: ${name}`);
+    const path = `${dir}/${name}`;
+    if (op === "read") return post(id, "done", { error: null, data: FS.readFile(path) });
+    if (op === "write") FS.writeFile(path, data);
+    else if (op === "remove") FS.unlink(path);
+    else if (op === "clear") {
+        removeTree(FS, dir);
+        await openFolder(python); // the example files again
+    } else if (op !== "open" && op !== "list") throw new Error(`unknown operation: ${op}`);
+    if (op !== "open" && op !== "list") await saveFolder(python);
+    post(id, "done", { error: null, ...folderState(python) });
 }
 
 async function handle(message) {
-    const { id, op, code, page, chain, fresh, setup } = message;
+    const { id, op, code, page, chain, fresh, setup, keepSettings, playground } = message;
     current = id;
     try {
         runtime ??= start();
         const python = await runtime.catch((e) => { runtime = null; quiet = false; throw e; });
         if (op) return fileOperation(python, message);
         const { pyodide, run } = python;
+        const cwd = playground ? await openFolder(python) : null;
         await pyodide.loadPackagesFromImports(`${setup}\n${code}`, {
             messageCallback: (text) => {
                 if (!text.startsWith("Loading ")) return;
@@ -165,10 +227,11 @@ async function handle(message) {
         });
         step = null;
         post(id, "status", { text: "Running…" });
-        const result = await run(code, page, chain, fresh, setup);
+        const result = await run(code, page, chain, fresh, setup, !!keepSettings, cwd);
         const { error, figures } = result.toJs({ dict_converter: Object.fromEntries });
         result.destroy();
-        post(id, "done", { error, figures });
+        if (playground) await saveFolder(python); // the files the code wrote
+        post(id, "done", { error, figures, ...(playground ? folderState(python) : {}) });
     } catch (e) {
         post(id, "done", { error: String(e?.message ?? e), figures: [], files: null });
     }
