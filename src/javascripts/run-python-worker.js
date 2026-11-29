@@ -13,10 +13,13 @@
 //               {id, op: "write", name, data}, {id, op: "remove", name}: write the bytes data to the file name of the
 //               playground folder, or remove it. {id, op: "clear"}: remove everything there.
 //               {id, op: "read", name}: the bytes of a file of the playground folder, to download it.
+//               {id, op: "complete", code, line, column, page, chain}: the completions at a position of code, for the
+//               editor of the playground, from jedi, which is loaded the first time (see complete in run_python.py).
 // Messages out: {id, type: "status", text}, {id, type: "stdout" | "stderr", text} for each line printed,
 //               {id, type: "done", error, figures}, with error null or a traceback, and figures data: URLs, of PNG images or
 //               of animated GIFs. A run in the playground folder and the file operations also give the files of the
-//               folder, files: [{name, size, example}], and whether it is kept, persistent; "read" gives data instead.
+//               folder, files: [{name, size, example}], and whether it is kept, persistent; "read" gives data instead,
+//               and "complete" completions: [{name, type, prefix, signature, doc}].
 //
 // The playground folder is the working directory of the playground: home/playground, kept in the IndexedDB of the site
 // (Emscripten's IDBFS), so the files there survive a reload; they never leave the browser. It is opened by the first
@@ -131,7 +134,7 @@ async function start() {
     pyodide.runPython(new TextDecoder().decode(await fetchBytes(HELPER)), { globals: helper });
     quiet = false;
     step = null;
-    return { pyodide, run: helper.get("run"), home };
+    return { pyodide, run: helper.get("run"), complete: helper.get("complete"), home };
 }
 
 // The files of a folder, without its folders.
@@ -191,6 +194,18 @@ function removeTree(FS, dir) {
     }
 }
 
+// The completions at a position of code, from jedi (about 1.6 MB, loaded the first time, quietly).
+async function completeCode(python, { id, code, line, column, page, chain }) {
+    python.jedi ??= python.pyodide.loadPackage("jedi", { messageCallback: () => {} })
+        .catch((e) => { python.jedi = null; throw e; }); // tried again next time
+    await python.jedi;
+    const cwd = await openFolder(python);
+    const result = python.complete(code, line, column, page, chain, cwd);
+    const completions = result.toJs({ dict_converter: Object.fromEntries });
+    result.destroy();
+    post(id, "done", { error: null, completions });
+}
+
 // A file operation of the playground, on a file name of its folder: its name only, no path.
 async function fileOperation(python, { id, op, name, data }) {
     const { FS } = python.pyodide;
@@ -215,6 +230,7 @@ async function handle(message) {
     try {
         runtime ??= start();
         const python = await runtime.catch((e) => { runtime = null; quiet = false; throw e; });
+        if (op === "complete") return await completeCode(python, message);
         if (op) return fileOperation(python, message);
         const { pyodide, run } = python;
         const cwd = playground ? await openFolder(python) : null;

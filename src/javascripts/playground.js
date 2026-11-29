@@ -123,14 +123,23 @@
             "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
                 { backgroundColor: "var(--ausaxs-gold-line)" },
             ".cm-matchingBracket": { backgroundColor: "var(--ausaxs-gold-line)", outline: "none" },
+            // the completion popup and the docstring beside it
+            ".cm-tooltip": { color: "var(--md-default-fg-color)", backgroundColor: "var(--md-default-bg-color)", border: "1px solid var(--ausaxs-code-border)", borderRadius: "0.2rem" },
+            ".cm-tooltip.cm-tooltip-autocomplete > ul": { fontFamily: "var(--md-code-font-family)", maxHeight: "16em" },
+            ".cm-tooltip.cm-tooltip-autocomplete > ul > li": { padding: "0.1em 0.6em 0.1em 0.3em" },
+            ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": { color: "var(--md-default-fg-color)", backgroundColor: "var(--ausaxs-gold-line)" },
+            ".cm-completionDetail": { marginLeft: "0.8em", fontStyle: "normal", color: "var(--md-default-fg-color--light)" },
+            ".cm-completionMatchedText": { textDecoration: "none", fontWeight: "700" },
+            ".cm-tooltip.cm-completionInfo": { maxWidth: "32em", padding: "0.4em 0.7em", whiteSpace: "pre-wrap", fontFamily: "var(--md-code-font-family)", fontSize: "0.9em" },
         });
         return [theme, cm.syntaxHighlighting(style)];
     }
 
     // An editor in box: a plain text area at once, replaced by CodeMirror once it has loaded. Ctrl+Enter calls onRun,
-    // Shift+Enter onRunNext. Returns {get, set, focus}.
+    // Shift+Enter onRunNext, and complete(context) gives the completions (a CodeMirror completion source). Returns
+    // {get, set, focus}.
     let warned = false;
-    function createEditor(box, code, { onChange, onRun, onRunNext }) {
+    function createEditor(box, code, { onChange, onRun, onRunNext, complete }) {
         const area = element("textarea", { className: "ausaxs-cell__textarea", value: code, spellcheck: false });
         area.setAttribute("aria-label", "Python code");
         const fit = () => { area.rows = Math.min(30, Math.max(3, area.value.split("\n").length)); };
@@ -171,6 +180,7 @@
                         cm.indentOnInput(),
                         cm.bracketMatching(),
                         cm.closeBrackets(),
+                        cm.autocompletion({ override: [complete], activateOnTypingDelay: 150 }),
                         cm.highlightActiveLine(),
                         cm.keymap.of([...cm.closeBracketsKeymap, ...cm.defaultKeymap, ...cm.historyKeymap, cm.indentWithTab]),
                         cm.EditorView.lineWrapping,
@@ -215,6 +225,7 @@
                 onChange: () => notebook.save(),
                 onRun: () => notebook.run(this),
                 onRunNext: () => notebook.run(this, true),
+                complete: (context) => notebook.complete(this, context),
             });
         }
 
@@ -356,6 +367,33 @@
             if (!confirm("Reset the notebook? All cells are replaced by the starting example. Your files are kept.")) return;
             this.setCells(this.examples[0]?.cells ?? [""]);
             this.setStatus("The notebook was reset");
+        }
+
+        // Completion: jedi in the worker, with the live namespace of the notebook, or inferring from the code of this
+        // cell and the cells above it when they have not run. Only while Python runs and is idle: completion never
+        // starts Python (a download, the first time) and never waits behind a run.
+        async complete(cell, context) {
+            const word = context.matchBefore(/\w*/);
+            const typed = word.from < word.to || context.matchBefore(/[.'"\/]/);
+            if (!context.explicit && !typed) return null;
+            if (!this.python.alive || this.busy) return null;
+            const above = this.cells.slice(0, this.cells.indexOf(cell)).map((c) => `${c.code}\n`).join("");
+            const offset = above.split("\n").length - 1;
+            const line = context.state.doc.lineAt(context.pos);
+            const reply = await this.python.send({
+                op: "complete", code: above + context.state.doc.toString(),
+                line: offset + line.number, column: context.pos - line.from, page: this.page, chain: 0,
+            });
+            if (context.aborted || reply.error || !reply.completions?.length) return null;
+            const TYPES = { module: "namespace", class: "class", function: "function", instance: "variable", statement: "variable", param: "variable", keyword: "keyword", property: "property", path: "text" };
+            const options = reply.completions.map((c) => ({
+                label: c.name,
+                type: TYPES[c.type] ?? "variable",
+                detail: c.signature.includes("(") ? c.signature.slice(c.signature.indexOf("(")) : "",
+                info: c.doc || undefined,
+            }));
+            // the part already typed, the same for all of them
+            return { from: context.pos - reply.completions[0].prefix, options, validFor: /^\w*$/ };
         }
 
         // Running

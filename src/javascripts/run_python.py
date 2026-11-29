@@ -151,3 +151,37 @@ async def run(code, page, chain, fresh, setup, keep_settings=False, cwd=None):
     except BaseException as e:
         error, figures = error or _format_error(e), []
     return {"error": error, "figures": figures}
+
+
+_PAGE_OF_DOCS = 40  # the completions that get a signature and a docstring; the rest only a name, which is fast
+
+
+def complete(code, line, column, page, chain, cwd):
+    """The completions at `line` (1-based) and `column` of `code`, for the editor of the playground, with jedi:
+    [{name, type, prefix, signature, doc}], where prefix is the length of the part already typed. Jedi looks at the live
+    namespace of chain `chain` of page `page`, if it exists, and else infers from the code alone (pyAUSAXS is typed).
+    Names starting with _ are left out, unless the typed part starts with _ too. File names complete from `cwd`."""
+    import jedi
+
+    namespace = _namespaces.get(chain) if page == _page else None
+    if namespace is None:
+        os.chdir(cwd)  # as a new namespace would; jedi completes file names in strings from here
+    completions = jedi.Interpreter(code, [namespace or {}]).complete(line, column)
+    result = []
+    for c in completions:
+        prefix = len(c.name) - len(c.complete or "")
+        if c.name.startswith("_") and not c.name[:prefix].startswith("_"):
+            continue
+        item = {"name": c.name, "type": c.type, "prefix": prefix, "signature": "", "doc": ""}
+        if len(result) < _PAGE_OF_DOCS:
+            try:
+                signatures = c.get_signatures()
+                if signatures:
+                    item["signature"] = signatures[0].to_string()
+                item["doc"] = c.docstring(raw=True)[:1200]
+            except Exception:
+                pass
+        result.append(item)
+        if len(result) >= 200:
+            break
+    return result
