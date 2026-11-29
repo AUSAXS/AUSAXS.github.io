@@ -1311,9 +1311,17 @@
 }
 
 .md-typeset .ausaxs-local__icon {
-  --md-icon-size: 2rem;
-  height: 2rem;
+  --md-icon-size: 3.4rem;
+  flex: none;
+  height: 3.4rem;
   color: var(--ausaxs-gold-text);
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .ausaxs-local__icon {
+    --md-icon-size: 2.6rem;
+    height: 2.6rem;
+  }
 }
 
 .md-typeset .ausaxs-local > div > p {
@@ -2118,4 +2126,55 @@
 [data-md-color-scheme="slate"] .md-typeset .ausaxs-sponsors--page img {
   filter: brightness(0) invert(1);
   opacity: 0.85;
+}
+
+/* the university logos of the About page grow a little under the pointer */
+.md-typeset .ausaxs-sponsors--page a:hover img,
+.md-typeset .ausaxs-sponsors--page a:focus-visible img {
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .md-typeset .ausaxs-sponsors--page img {
+    transition: transform 200ms ease-out;
+  }
+}
+
+/* The people behind AUSAXS (About page): one card each, with name, role and university. */
+.md-typeset .ausaxs-people {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  margin: 1em 0 1.4em;
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .ausaxs-people {
+    grid-template-columns: 1fr;
+  }
+}
+
+.md-typeset .ausaxs-people__person {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-left: 3px solid var(--ausaxs-gold);
+  border-radius: 0.2rem;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.75rem;
+}
+
+.md-typeset .ausaxs-people__person strong {
+  color: var(--md-default-fg-color);
+  font-size: 0.85rem;
+}
+
+.md-typeset .ausaxs-people__role {
+  color: var(--ausaxs-gold-text);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }

@@ -17,10 +17,23 @@ AUSAXS was written to fill that gap. It is an open-source library that works bot
 
 ## Who is behind it
 
-AUSAXS is developed by **Kristian Lytje**, in collaboration with
-
-- **Jan Skov Pedersen**, Department of Chemistry and Interdisciplinary Nanoscience Center (iNANO), Aarhus University, Denmark, and
-- **Jochen S. Hub**, Theoretical Physics and Center for Biophysics, Saarland University, Germany.
+<div class="ausaxs-people">
+  <div class="ausaxs-people__person">
+    <strong>Kristian Lytje</strong>
+    <span class="ausaxs-people__role">Developer</span>
+    <span>Saarland University, Germany</span>
+  </div>
+  <div class="ausaxs-people__person">
+    <strong>Jan Skov Pedersen</strong>
+    <span class="ausaxs-people__role">Collaborator</span>
+    <span>Aarhus University, Denmark</span>
+  </div>
+  <div class="ausaxs-people__person">
+    <strong>Jochen S. Hub</strong>
+    <span class="ausaxs-people__role">Collaborator</span>
+    <span>Saarland University, Germany</span>
+  </div>
+</div>
 
 Bug reports, questions and contributions are welcome on [GitHub](https://github.com/AUSAXS/AUSAXS/issues). The scientific background is described in [our papers](documentation/citing.md).
 
