@@ -1209,7 +1209,8 @@
   border-radius: 0 0 0.1rem 0.1rem;
 }
 
-.md-typeset .ausaxs-run__output pre {
+.md-typeset .ausaxs-run__output pre,
+.md-typeset .ausaxs-playground__output pre {
   margin: 0;
   font-size: 0.75em;
   white-space: pre-wrap;
@@ -1219,11 +1220,14 @@
 }
 
 .md-typeset .ausaxs-run__output pre + pre,
-.md-typeset .ausaxs-run__output img {
+.md-typeset .ausaxs-run__output img,
+.md-typeset .ausaxs-playground__output pre + pre,
+.md-typeset .ausaxs-playground__output img {
   margin-top: 0.5rem;
 }
 
-.md-typeset .ausaxs-run__output img {
+.md-typeset .ausaxs-run__output img,
+.md-typeset .ausaxs-playground__output img {
   display: block;
   max-width: 100%;
   background: #fff; /* matplotlib figures are drawn on white */
@@ -1236,6 +1240,258 @@
 .md-typeset .ausaxs-run__warn,
 .md-typeset .ausaxs-run__error {
   color: var(--ausaxs-red);
+}
+
+/* The playground (pyausaxs/playground.md, playground.js): a toolbar, the editor beside its output (stacked on narrow
+   screens), and the files of the virtual folder below. It reuses the Run button and the output styles of the examples. */
+.md-typeset .ausaxs-local {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  margin: 1em 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--ausaxs-gold-line);
+  border-radius: 0.2rem;
+  background-color: var(--ausaxs-gold-soft);
+}
+
+.md-typeset .ausaxs-local > p {
+  margin: 0;
+}
+
+.md-typeset .ausaxs-local__icon {
+  flex: none;
+  font-size: 1.1rem; /* the icon is sized in em */
+  color: var(--ausaxs-gold-text);
+}
+
+.md-typeset .ausaxs-local > div > p {
+  margin: 0;
+}
+
+.md-typeset .ausaxs-playground__templates {
+  display: none;
+}
+
+.md-typeset .ausaxs-playground {
+  --ausaxs-playground-height: min(70vh, 40rem);
+  margin: 1em 0;
+  border-radius: 0.2rem;
+}
+
+.md-typeset .ausaxs-playground--drop {
+  outline: 2px dashed var(--ausaxs-gold);
+  outline-offset: 3px;
+}
+
+.md-typeset .ausaxs-playground__fallback {
+  padding: 1rem;
+  border: 1px solid var(--ausaxs-code-border);
+}
+
+.md-typeset .ausaxs-playground__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.7rem;
+  background-color: var(--md-code-bg-color);
+  border: 1px solid var(--ausaxs-code-border);
+  border-radius: 0.2rem 0.2rem 0 0;
+}
+
+.md-typeset .ausaxs-playground__run {
+  padding: 0.35rem 1.3rem;
+  font-size: 0.8rem;
+}
+
+.md-typeset .ausaxs-playground__button,
+.md-typeset .ausaxs-playground__select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.3rem 0.8rem;
+  font: inherit;
+  color: var(--md-default-fg-color--light);
+  background-color: transparent;
+  border-radius: 0.2rem;
+  box-shadow: inset 0 0 0 1px var(--ausaxs-code-border);
+  cursor: pointer;
+  transition: color 125ms, box-shadow 125ms;
+}
+
+.md-typeset .ausaxs-playground__button:hover:not(:disabled),
+.md-typeset .ausaxs-playground__select:hover {
+  color: var(--md-default-fg-color);
+  box-shadow: inset 0 0 0 1px var(--ausaxs-gold-line);
+}
+
+.md-typeset .ausaxs-playground__button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.md-typeset .ausaxs-playground__select {
+  border: none;
+  max-width: 100%;
+}
+
+.md-typeset .ausaxs-playground__select option {
+  color: var(--md-default-fg-color);
+  background-color: var(--md-default-bg-color);
+}
+
+/* Icons drawn as masks in the text colour: a square (stop), and Material Design Icons upload, download and close */
+.md-typeset .ausaxs-playground__button::before,
+.md-typeset .ausaxs-playground__file-action::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  background-color: currentcolor;
+  -webkit-mask: var(--ausaxs-icon) center / contain no-repeat;
+  mask: var(--ausaxs-icon) center / contain no-repeat;
+}
+
+.md-typeset .ausaxs-playground__stop::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>');
+  width: 0.75em;
+}
+
+.md-typeset .ausaxs-playground__upload::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 16v-6H5l7-7 7 7h-4v6H9m-4 4v-2h14v2H5z"/></svg>');
+}
+
+.md-typeset .ausaxs-playground__download::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7 7-7z"/></svg>');
+}
+
+.md-typeset .ausaxs-playground__remove::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>');
+}
+
+.md-typeset .ausaxs-playground__status {
+  flex: 1 1 12rem;
+  min-width: 0;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .ausaxs-playground__panes {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  border: 1px solid var(--ausaxs-code-border);
+  border-top: none;
+}
+
+.md-typeset .ausaxs-playground__editor {
+  height: var(--ausaxs-playground-height);
+  min-height: 18rem;
+  background-color: var(--md-code-bg-color);
+}
+
+.md-typeset .ausaxs-playground__textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0.6em 1em;
+  font-family: var(--md-code-font-family);
+  font-size: 0.85em;
+  line-height: 1.6;
+  tab-size: 4;
+  color: var(--md-code-fg-color);
+  background: transparent;
+  border: none;
+  resize: none;
+  outline: none;
+}
+
+.md-typeset .ausaxs-playground__output {
+  height: var(--ausaxs-playground-height);
+  min-height: 18rem;
+  box-sizing: border-box;
+  padding: 0.6rem 0.8rem;
+  overflow: auto;
+  border-left: 1px solid var(--ausaxs-code-border);
+}
+
+.md-typeset .ausaxs-playground__output:empty::before {
+  content: "The output and figures of your code appear here.";
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--lighter);
+}
+
+/* the pane scrolls, so its text does not scroll on its own as in the examples */
+.md-typeset .ausaxs-playground__output pre {
+  max-height: none;
+  overflow-y: visible;
+}
+
+.md-typeset .ausaxs-playground__files {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.7rem;
+  border: 1px solid var(--ausaxs-code-border);
+  border-top: none;
+  border-radius: 0 0 0.2rem 0.2rem;
+}
+
+.md-typeset .ausaxs-playground__files-note {
+  margin: 0 0 0.3rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset ul.ausaxs-playground__file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset ul.ausaxs-playground__file-list > li.ausaxs-playground__file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.15rem 0.2rem 0.15rem 0.5rem;
+  border: 1px solid var(--ausaxs-code-border);
+  border-radius: 0.2rem;
+}
+
+.md-typeset .ausaxs-playground__file-meta {
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .ausaxs-playground__file-action {
+  display: inline-flex;
+  padding: 0.2rem;
+  color: var(--md-default-fg-color--light);
+  border-radius: 0.2rem;
+  cursor: pointer;
+}
+
+.md-typeset .ausaxs-playground__file-action:hover {
+  color: var(--ausaxs-gold-text);
+  background-color: var(--ausaxs-gold-soft);
+}
+
+@media screen and (max-width: 60em) {
+  .md-typeset .ausaxs-playground__panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .md-typeset .ausaxs-playground__editor {
+    height: 55vh;
+  }
+
+  .md-typeset .ausaxs-playground__output {
+    height: auto;
+    min-height: 8rem;
+    max-height: 70vh;
+    border-left: none;
+    border-top: 1px solid var(--ausaxs-code-border);
+  }
 }
 
 /* Logos of the funding agencies (footer) and universities (About page). All SVGs are single-colour with transparent

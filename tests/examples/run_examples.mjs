@@ -1,5 +1,6 @@
-// Run the runnable Python examples of the site (```python {.run} blocks) in Pyodide under Node.js, the way the Run
-// buttons run them in the browser (src/javascripts/run-python-worker.js), and fail on the first error.
+// Run the runnable Python examples of the site (```python {.run} blocks, and the ```python {.playground} starting
+// scripts of the playground) in Pyodide under Node.js, the way the Run buttons run them in the browser
+// (src/javascripts/run-python-worker.js), and fail on the first error.
 //
 // Usage: node run_examples.mjs [--wheel <pyausaxs wheel>] [--figures <folder>] [page.md ...]
 //   --wheel    install this pyAUSAXS wheel instead of the latest one on PyPI, to test a wheel before its release
@@ -38,7 +39,8 @@ if (browserVersion !== version) {
 }
 
 // a block can be indented, e.g. in a content tab; its code is then dedented by the indent of its fence
-const blocksOf = (page) => [...readFileSync(page, "utf8").matchAll(/^( *)```python \{\.run( \.continue| \.setup)?\}\n([\s\S]*?)^\1```$/gm)]
+// The starting scripts of the playground (```python {.playground}) run as standalone blocks.
+const blocksOf = (page) => [...readFileSync(page, "utf8").matchAll(/^( *)```python \{\.(?:run( \.continue| \.setup)?|playground)\}\n([\s\S]*?)^\1```$/gm)]
     .map(([, indent, kind, code]) => ({
         kind: kind?.trim().slice(1) ?? "standalone",
         code: code.split("\n").map((line) => line.slice(indent.length)).join("\n"),

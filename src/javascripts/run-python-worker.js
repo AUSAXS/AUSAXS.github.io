@@ -7,9 +7,14 @@
 //
 // Messages in:  {id, code, page, chain, fresh, setup}, run one block in the namespace of a chain of blocks of page, a
 //               new one if fresh, which first runs the code setup (see run_python.py).
+//               {id, op: "write", name, data}, {id, op: "remove", name}, {id, op: "list"}: write the bytes data to the
+//               file name of the working directory, remove it, or only list the files there. The playground
+//               (playground.js) uploads files this way; they stay in the memory of this worker.
+//               {id, op: "read", name}: the bytes of a file of the working directory, to download it.
 // Messages out: {id, type: "status", text}, {id, type: "stdout" | "stderr", text} for each line printed,
 //               {id, type: "done", error, figures}, with error null or a traceback, and figures data: URLs, of PNG images or
-//               of animated GIFs.
+//               of animated GIFs. For the file operations, {id, type: "done", error, files} with the files of the working
+//               directory, [{name, size, example}], and for "read" {id, type: "done", error, data}.
 //
 // The first run downloads some 25 MB (Pyodide, numpy, matplotlib, pyAUSAXS), which can take a minute. Those files never
 // change at their URL, so they are kept in the Cache Storage of the site (see cachedFetch) rather than left to the HTTP
@@ -119,14 +124,38 @@ async function start() {
     pyodide.runPython(new TextDecoder().decode(await fetchBytes(HELPER)), { globals: helper });
     quiet = false;
     step = null;
-    return { pyodide, run: helper.get("run") };
+    return { pyodide, run: helper.get("run"), home };
 }
 
-async function handle({ id, code, page, chain, fresh, setup }) {
+// The files of the working directory, without its folders.
+function listFiles({ pyodide, home }) {
+    return pyodide.FS.readdir(home)
+        .map((name) => ({ name, stat: pyodide.FS.stat(`${home}/${name}`) }))
+        .filter(({ stat }) => pyodide.FS.isFile(stat.mode))
+        .map(({ name, stat }) => ({ name, size: stat.size, example: FILES.includes(name) }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// A file operation of the playground, on a file name of the working directory: its name only, no path.
+function fileOperation(python, { id, op, name, data }) {
+    const { pyodide, home } = python;
+    if (op !== "list" && (!name || name.includes("/") || name === "." || name === "..")) throw new Error(`not a file name: ${name}`);
+    const path = `${home}/${name}`;
+    if (op === "read") return post(id, "done", { error: null, data: pyodide.FS.readFile(path) });
+    if (op === "write") pyodide.FS.writeFile(path, data);
+    else if (op === "remove") pyodide.FS.unlink(path);
+    else if (op !== "list") throw new Error(`unknown operation: ${op}`);
+    post(id, "done", { error: null, files: listFiles(python) });
+}
+
+async function handle(message) {
+    const { id, op, code, page, chain, fresh, setup } = message;
     current = id;
     try {
         runtime ??= start();
-        const { pyodide, run } = await runtime.catch((e) => { runtime = null; quiet = false; throw e; });
+        const python = await runtime.catch((e) => { runtime = null; quiet = false; throw e; });
+        if (op) return fileOperation(python, message);
+        const { pyodide, run } = python;
         await pyodide.loadPackagesFromImports(`${setup}\n${code}`, {
             messageCallback: (text) => {
                 if (!text.startsWith("Loading ")) return;
@@ -141,7 +170,7 @@ async function handle({ id, code, page, chain, fresh, setup }) {
         result.destroy();
         post(id, "done", { error, figures });
     } catch (e) {
-        post(id, "done", { error: String(e?.message ?? e), figures: [] });
+        post(id, "done", { error: String(e?.message ?? e), figures: [], files: null });
     }
 }
 

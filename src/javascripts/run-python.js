@@ -10,38 +10,55 @@
 // A setup block, ```python {.run .setup}, has no Run button: it runs at the start of every fresh namespace of its page,
 // before the block that starts it. It holds code the examples share but that is not their point, such as plotting
 // helpers, and is shown collapsed (in a ??? admonition). tests/examples/run_examples.mjs runs every block the same way under Node.js.
+//
+// The worker and the output of a block are shared with the playground (playground.js) through window.ausaxsPython.
 
 (() => {
     // the worker is fetched with the version of this script (see hooks/asset_version.py), so a deploy is not mixed with old files
     const workerUrl = new URL("run-python-worker.js", document.currentScript.src);
     workerUrl.search = new URL(document.currentScript.src).search;
     let worker = null;
+    let generation = 0; // counts the workers started, so a new one, with an empty working directory, can be told apart
     let nextId = 0;
     let pages = 0; // each page gets its own namespace, also after instant navigation
-    const handlers = new Map(); // id of a sent block -> function receiving its messages
+    const handlers = new Map(); // id of a sent message -> function receiving its replies
 
-    function send(code, page, chain, fresh, setup, onMessage) {
+    // Fail everything sent and not done yet, and start a new worker next time.
+    function failAll(error, fields = {}) {
+        for (const handle of handlers.values()) handle({ type: "done", error, figures: [], files: null, ...fields });
+        handlers.clear();
+        worker = null;
+    }
+
+    // Send a message to the worker (see run-python-worker.js for the messages), passing its replies to onMessage.
+    // Returns a promise of the final reply, {type: "done", error, ...}.
+    function send(message, onMessage = () => {}) {
         if (!worker) {
             worker = new Worker(workerUrl, { type: "module" });
+            generation++;
             worker.onmessage = ({ data }) => handlers.get(data.id)?.(data);
-            worker.onerror = (e) => {
-                // the worker failed to load, e.g. the CDN is blocked: fail everything sent, and start over next time
-                for (const handle of handlers.values()) handle({ type: "done", error: `Could not start Python: ${e.message || "network error"}`, figures: [] });
-                handlers.clear();
-                worker = null;
-            };
+            // the worker failed to load, e.g. the CDN is blocked
+            worker.onerror = (e) => failAll(`Could not start Python: ${e.message || "network error"}`);
         }
         const id = nextId++;
         return new Promise((resolve) => {
-            handlers.set(id, (message) => {
-                onMessage(message);
-                if (message.type === "done") {
+            handlers.set(id, (reply) => {
+                onMessage(reply);
+                if (reply.type === "done") {
                     handlers.delete(id);
-                    resolve(!message.error);
+                    resolve(reply);
                 }
             });
-            worker.postMessage({ id, code, page, chain, fresh, setup });
+            worker.postMessage({ id, ...message });
         });
+    }
+
+    // Stop Python, whatever it is doing; the replies still due are {type: "done", stopped: true}. The next message
+    // starts a new worker, which loads Python again (from the cache, so in a few seconds).
+    function stop() {
+        if (!worker) return;
+        worker.terminate();
+        failAll("Stopped", { stopped: true });
     }
 
     // AUSAXS colours its log with ANSI escapes. Its log lines are shown muted and its warnings highlighted, which
@@ -55,6 +72,63 @@
             else if ((code >= 30 && code <= 37) || (code >= 90 && code <= 97)) cls = "ausaxs-run__log";
         }
         return cls;
+    }
+
+    // The output of a block in an element: its printed lines, an error, and the figures. The element is hidden while
+    // it is empty, unless keepShown.
+    class Output {
+        constructor(element, keepShown = false) {
+            this.element = element;
+            this.keepShown = keepShown;
+            this.clear();
+        }
+
+        update() {
+            if (!this.keepShown) this.element.hidden = !this.element.childElementCount;
+        }
+
+        clear() {
+            this.element.replaceChildren();
+            this.text = null;
+            this.ansi = "";
+            this.update();
+        }
+
+        print(text, stream) {
+            if (!this.text) {
+                this.text = document.createElement("pre");
+                this.element.append(this.text);
+                this.update();
+            }
+            const line = document.createDocumentFragment();
+            let cls = stream === "stderr" ? "ausaxs-run__warn" : this.ansi;
+            let at = 0;
+            const append = (part) => {
+                if (!part) return;
+                const span = document.createElement("span");
+                span.className = cls;
+                span.textContent = part;
+                line.append(span);
+            };
+            for (const match of text.matchAll(ANSI)) {
+                append(text.slice(at, match.index));
+                cls = ansiClass(match[1], cls);
+                at = match.index + match[0].length;
+            }
+            append(text.slice(at) + "\n");
+            if (stream !== "stderr") this.ansi = cls;
+            this.text.append(line);
+        }
+
+        // the final reply of a run: its error, if any, and its figures
+        done({ error, figures }) {
+            if (error) this.element.append(Object.assign(document.createElement("pre"), { className: "ausaxs-run__error", textContent: error }));
+            for (const src of figures) {
+                const alt = src.startsWith("data:image/gif") ? "Animation produced by the example" : "Figure produced by the example";
+                this.element.append(Object.assign(document.createElement("img"), { src, alt }));
+            }
+            this.update();
+        }
     }
 
     class Block {
@@ -84,9 +158,10 @@
             this.status = Object.assign(document.createElement("span"), { className: "ausaxs-run__status" });
             bar.append(this.button, this.reset, this.status);
 
-            this.output = Object.assign(document.createElement("div"), { className: "ausaxs-run__output", hidden: true });
-            this.output.setAttribute("aria-live", "polite");
-            div.after(bar, this.output);
+            const output = Object.assign(document.createElement("div"), { className: "ausaxs-run__output", hidden: true });
+            output.setAttribute("aria-live", "polite");
+            this.output = new Output(output);
+            div.after(bar, output);
 
             // a block that continues from the blocks above it is marked by an icon beside the copy button. Material adds
             // that button's nav to the pre when it mounts the block, which may be before or after this runs.
@@ -109,59 +184,21 @@
 
         setStatus(text) { this.status.textContent = text; }
 
-        print(text, stream) {
-            if (!this.text) {
-                this.text = document.createElement("pre");
-                this.output.append(this.text);
-                this.output.hidden = false;
-            }
-            const line = document.createDocumentFragment();
-            let cls = stream === "stderr" ? "ausaxs-run__warn" : this.ansi;
-            let at = 0;
-            const append = (part) => {
-                if (!part) return;
-                const span = document.createElement("span");
-                span.className = cls;
-                span.textContent = part;
-                line.append(span);
-            };
-            for (const match of text.matchAll(ANSI)) {
-                append(text.slice(at, match.index));
-                cls = ansiClass(match[1], cls);
-                at = match.index + match[0].length;
-            }
-            append(text.slice(at) + "\n");
-            if (stream !== "stderr") this.ansi = cls;
-            this.text.append(line);
-        }
-
         async execute() {
-            this.output.replaceChildren();
-            this.output.hidden = true;
-            this.text = null;
-            this.ansi = "";
+            this.output.clear();
             this.button.disabled = true;
             this.setStatus("Running…");
             // a standalone block starts its chain over, in a fresh namespace, so the blocks after it have to run again
             if (this.standalone) for (const b of this.chain.blocks) b.ran = false;
             // textContent, since innerText is empty while the setup is collapsed; it is not editable, so they agree
             const setup = this.standalone ? this.cell.setup.map((code) => code.textContent).join("\n") : "";
-            const ok = await send(this.code.innerText, this.cell.page, this.chain.index, this.standalone, setup, (message) => {
-                if (message.type === "status") this.setStatus(message.text);
-                else if (message.type === "stdout" || message.type === "stderr") this.print(message.text, message.type);
-                else if (message.type === "done") {
-                    if (message.error) {
-                        const error = Object.assign(document.createElement("pre"), { className: "ausaxs-run__error", textContent: message.error });
-                        this.output.append(error);
-                    }
-                    for (const src of message.figures) {
-                        const alt = src.startsWith("data:image/gif") ? "Animation produced by the example" : "Figure produced by the example";
-                        const img = Object.assign(document.createElement("img"), { src, alt });
-                        this.output.append(img);
-                    }
-                    this.output.hidden = !this.output.childElementCount;
-                }
+            const message = { code: this.code.innerText, page: this.cell.page, chain: this.chain.index, fresh: this.standalone, setup };
+            const reply = await send(message, (reply) => {
+                if (reply.type === "status") this.setStatus(reply.text);
+                else if (reply.type === "stdout" || reply.type === "stderr") this.output.print(reply.text, reply.type);
             });
+            this.output.done(reply);
+            const ok = !reply.error;
             this.button.disabled = false;
             this.ran = ok;
             this.setStatus(ok ? "" : "Failed");
@@ -198,6 +235,15 @@
             });
         }
     }
+
+    window.ausaxsPython = {
+        send,
+        stop,
+        Output,
+        newPage: () => ++pages,
+        get alive() { return !!worker; },
+        get generation() { return generation; },
+    };
 
     document$.subscribe(({ body }) => {
         const divs = [...body.querySelectorAll("div.highlight.run")];

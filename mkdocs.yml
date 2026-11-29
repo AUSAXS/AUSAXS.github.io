@@ -72,6 +72,7 @@ nav:
   - pyAUSAXS:
       - Overview: pyausaxs/index.md
       - First steps: pyausaxs/first-steps.md
+      - Playground: pyausaxs/playground.md
       - Guides:
           - SAXS profiles: pyausaxs/scattering-profiles.md
           - Fitting data: pyausaxs/fitting.md
@@ -136,6 +137,7 @@ extra:
 extra_javascript:
   - javascripts/katex.js
   - javascripts/run-python.js
+  - javascripts/playground.js
   - https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js
   - https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js
 
