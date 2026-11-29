@@ -69,10 +69,12 @@ nav:
       - Crystals and nanoparticles: applications/crystals.md
       - Powder diffraction: applications/powder-diffraction.md
   - Tutorials: tutorials.md
+  - Online:
+      - Fit online: online/fit.md
+      - Python notebook: online/notebook.md
   - pyAUSAXS:
       - Overview: pyausaxs/index.md
       - First steps: pyausaxs/first-steps.md
-      - Playground: pyausaxs/playground.md
       - Guides:
           - SAXS profiles: pyausaxs/scattering-profiles.md
           - Fitting data: pyausaxs/fitting.md

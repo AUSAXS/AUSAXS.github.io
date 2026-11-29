@@ -1,14 +1,19 @@
 ---
-title: pyAUSAXS playground - AUSAXS
+title: pyAUSAXS notebook online - AUSAXS
 description: "Use pyAUSAXS in your browser: a notebook to calculate and fit SAXS profiles of your own structures and data, with nothing to install. Everything runs locally."
 hide:
   - navigation
   - toc
 ---
 
-# pyAUSAXS playground
+# AUSAXS online
 
-Use pyAUSAXS right here, with nothing to install: a notebook of Python cells, run on the example files or on your own structures and data.
+<nav class="ausaxs-modes" aria-label="Versions of AUSAXS online" markdown>
+[Fit online](fit.md){ .ausaxs-modes__item }
+[Python notebook](notebook.md){ .ausaxs-modes__item .ausaxs-modes__item--current aria-current="page" }
+</nav>
+
+Use pyAUSAXS right here, with nothing to install: a notebook of Python cells, run on the example files or on your own structures and data. For a fit without code, use [Fit online](fit.md); it shares the playground folder with this notebook.
 
 <div class="ausaxs-local" markdown>
 :material-shield-lock-outline:{ .ausaxs-local__icon }
@@ -22,11 +27,11 @@ Use pyAUSAXS right here, with nothing to install: a notebook of Python cells, ru
   <p class="ausaxs-playground__fallback">The playground needs JavaScript to run Python in your browser.</p>
 </div>
 
-**How it works.** The cells run one after another in the same Python session, like a Jupyter notebook: a cell can use what the cells before it defined, and the [settings](reference/settings.md) carry over. Run a cell with its ▶ button or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>, or with <kbd>Shift</kbd>+<kbd>Enter</kbd> to move on to the next. **Run all** starts over from the top, with the default settings.
+**How it works.** The cells run one after another in the same Python session, like a Jupyter notebook: a cell can use what the cells before it defined, and the [settings](../pyausaxs/reference/settings.md) carry over. Run a cell with its ▶ button or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>, or with <kbd>Shift</kbd>+<kbd>Enter</kbd> to move on to the next. **Run all** starts over from the top, with the default settings.
 
 **Files.** The playground folder holds the example files `2epe.pdb` and `2epe.dat` (the structure of lysozyme, and a SAXS measurement of it) and `Ag_crystal.cif` (a silver nanoparticle). Add your own with **Upload files**, or drag them anywhere onto this page, and open them by name. Files your code writes, such as a fitted curve, appear in the list too, and can be saved to your computer from there. Browsers may delete the files of a site when the disk runs short, and Safari after some weeks without a visit, so keep your own copies.
 
-**Limits.** The first run downloads Python and pyAUSAXS, about 25 MB, which can take a minute; after that the browser keeps them. It is the same pyAUSAXS that `pip` installs, but it runs on a single thread and with less memory, so large structures and long calculations are slower than on your own machine. For those, [install pyAUSAXS](first-steps.md#installation). The [guides](scattering-profiles.md) and the [API reference](reference/index.md) show what it can do.
+**Limits.** The first run downloads Python and pyAUSAXS, about 25 MB, which can take a minute; after that the browser keeps them. It is the same pyAUSAXS that `pip` installs, but it runs on a single thread and with less memory, so large structures and long calculations are slower than on your own machine. For those, [install pyAUSAXS](../pyausaxs/first-steps.md#installation). The [guides](../pyausaxs/scattering-profiles.md) and the [API reference](../pyausaxs/reference/index.md) show what it can do.
 
 <!-- The examples of the playground, hidden by its stylesheet. A {.playground} block starts an example, named by the
      comment on its first line, and the {.playground .continue} blocks after it are its further cells. The first example

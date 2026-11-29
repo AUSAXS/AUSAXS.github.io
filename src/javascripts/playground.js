@@ -1,5 +1,6 @@
-// The pyAUSAXS playground (pyausaxs/playground.md): a notebook of code cells that run in the browser with Pyodide and
-// pyAUSAXS, in the worker of run-python.js, which this script shares through window.ausaxsPython.
+// AUSAXS online: the Python notebook (online/notebook.md), a notebook of code cells that run in the browser with Pyodide
+// and pyAUSAXS, in the worker of run-python.js, which this script shares through window.ausaxsPython; and Fit online
+// (online/fit.md), a form for the same, without code (see FitForm below).
 //
 // The cells share one Python namespace, and the settings carry over from cell to cell, as in Jupyter. "Run all" starts
 // a fresh namespace, with the default settings, and runs every cell from the top. Running a single cell continues the
@@ -270,6 +271,14 @@
             current = this; // receives the files dropped on the window
 
             this.setCells(storage.get() ?? examples[0]?.cells ?? [""], false);
+            const imported = takeImport();
+            if (imported) {
+                const question = "Replace the cells of your notebook with the code from Fit online? Cancel adds the code below your cells instead.";
+                if (!this.edited() || confirm(question)) this.setCells(imported);
+                else for (const code of imported) this.add(code);
+                this.notice = "The code from Fit online is loaded: press Run all to run it";
+                this.setStatus(this.notice);
+            }
             this.renderFiles();
             this.openIfReady();
         }
@@ -473,7 +482,7 @@
             if (!this.root.isConnected || this.listing) return;
             try {
                 await this.request({ op: "open" });
-                if (!this.busy) this.setStatus("Ready");
+                if (!this.busy) this.setStatus(this.notice ?? "Ready");
             } catch (e) {
                 if (!e.stopped) this.setStatus(`Could not start Python: ${e.message}`);
             }
@@ -548,6 +557,403 @@
         }
     }
 
+    // Fit online (online/fit.md): a form for a fit of a structure to a dataset, or the profile of a structure without
+    // one, for those who would rather not write code. It writes the Python code of the fit, which runs like a notebook
+    // cell, in a fresh namespace, in the same playground folder; "Open in notebook" hands that code to the notebook,
+    // through localStorage (IMPORT), which the notebook reads and removes when it opens.
+    const IMPORT = "ausaxs-playground-import";
+    const FORM = "ausaxs-fit-form"; // the choices of the form, kept for next time
+    const RESULT = "@@AUSAXS-RESULT@@ ";
+    const STRUCTURE = /\.(pdb|ent|cif|mmcif|xyz)$/i;
+    const OUTPUT = /_(fit|profile)\.dat$/; // what the form writes, which is not data to fit
+    const EXAMPLES = { structures: ["2epe.pdb", "Ag_crystal.cif"], data: ["2epe.dat"] }; // before Python lists the folder
+    const PARAMETERS = {
+        a: "Intensity scale",
+        b: "Background",
+        cw: "Hydration shell",
+        cx: "Excluded volume scale",
+        cr: "Solvent density",
+    };
+
+    const py = (text) => JSON.stringify(text); // a Python string literal, for a file name
+    const stem = (name) => name.replace(/\.[^.]+$/, "");
+
+    // The Python code of a fit, as notebook cells, from the choices of the form.
+    function fitCells({ structure, data, exv, fitExv, fitSolvent, fitHydration, qmin, qmax, unit }) {
+        const settings = [];
+        if (exv !== "simple") settings.push(`ausaxs.settings.exv(ausaxs.ExvModel.${exv})`);
+        if (data) {
+            const flags = [`fit_hydration=${fitHydration ? "True" : "False"}`];
+            if (exv !== "simple") flags.push(`fit_excluded_volume=${fitExv ? "True" : "False"}`);
+            flags.push(`fit_solvent_density=${fitSolvent ? "True" : "False"}`);
+            settings.push(`ausaxs.settings.fit(${flags.join(", ")})`);
+        }
+        const histogram = [];
+        if (qmin !== "") histogram.push(`qmin=${Number(qmin)}`);
+        if (qmax !== "") histogram.push(`qmax=${Number(qmax)}`);
+        if (unit) histogram.push(`unit=${py(unit)}`);
+        if (histogram.length) settings.push(`ausaxs.settings.histogram(${histogram.join(", ")})`);
+
+        const setup = [
+            "# Fit online: the settings of the fit",
+            "import numpy as np",
+            "import pyausaxs as ausaxs",
+            "import matplotlib.pyplot as plt",
+            "",
+            ...settings,
+        ].join("\n").trimEnd();
+        const molecule = [
+            "# The structure, with a hydration shell around it",
+            `mol = ausaxs.create_molecule(${py(structure)})`,
+            "mol.hydrate()",
+            "print(f\"Radius of gyration: {mol.Rg():.2f} Å\")",
+        ].join("\n");
+        const out = `${stem(structure)}_${data ? "fit" : "profile"}.dat`;
+        const result = data ? [
+            "# The fit, its parameters, and the fitted curve as a file",
+            `fit = mol.fit(${py(data)})`,
+            "print(f\"Reduced chi-square: {fit.chi2r():.3f}\")",
+            "for name, (value, lower, upper) in fit.fit_parameters().items():",
+            "    print(f\"  {name} = {value:.4g}  {lower:+.2g} / {upper:+.2g}\")",
+            "",
+            "q, I, Ierr = fit.data_curve()",
+            `np.savetxt(${py(out)}, np.column_stack([q, I, Ierr, fit.fitted_curve()]), header="q I Ierr I_fit")`,
+            "fit.plot()",
+            "plt.show()",
+        ] : [
+            "# The SAXS profile, as a file and a plot",
+            "q, I = mol.debye()",
+            `np.savetxt(${py(out)}, np.column_stack([q, I]), header="q I")`,
+            "plt.semilogy(q, I)",
+            "plt.xlabel(\"q [Å⁻¹]\")",
+            "plt.ylabel(\"I(q)\")",
+            "plt.show()",
+        ];
+        return { cells: [setup, molecule, result.join("\n")], out };
+    }
+
+    // Printed after the code of the fit, for the form: its numbers, as one line of JSON.
+    const resultCode = (data) => [
+        "import json as _json, math as _math",
+        "_num = lambda x: float(x) if _math.isfinite(float(x)) else None",
+        "_result = {\"rg\": _num(mol.Rg())}",
+        data ? "_result.update(chi2r=_num(fit.chi2r()), chi2=_num(fit.chi2()), dof=int(fit.dof()), params={k: [_num(x) for x in v] for k, v in fit.fit_parameters().items()})" : "",
+        `print(${py(RESULT)} + _json.dumps(_result))`,
+    ].join("\n");
+
+    const formStorage = {
+        get() { try { return JSON.parse(localStorage.getItem(FORM)) ?? {}; } catch { return {}; } },
+        set(choices) { try { localStorage.setItem(FORM, JSON.stringify(choices)); } catch { /* not kept */ } },
+    };
+
+    function saveBytes(name, data) {
+        const url = data instanceof Blob || typeof data !== "string" ? URL.createObjectURL(new Blob([data])) : data;
+        const link = element("a", { href: url, download: name });
+        document.body.append(link);
+        link.click();
+        link.remove();
+        if (url.startsWith("blob:")) setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    // A button that shows and hides content, in place of <details>, which Material styles as a callout.
+    function disclosure(className, label, content, open = false) {
+        const toggle = element("button", { type: "button", className: "ausaxs-fit__toggle", textContent: label });
+        toggle.setAttribute("aria-expanded", String(open));
+        const body = element("div", { className: "ausaxs-fit__toggle-body", hidden: !open }, content);
+        toggle.addEventListener("click", () => {
+            body.hidden = !body.hidden;
+            toggle.setAttribute("aria-expanded", String(!body.hidden));
+        });
+        return element("div", { className }, toggle, body);
+    }
+
+    const formatNumber = (x, digits = 4) => x === null || x === undefined ? "–" : Math.abs(x) >= 1e4 || (Math.abs(x) < 1e-3 && x !== 0) ? x.toExponential(digits - 1) : Number(x.toPrecision(digits)).toString();
+
+    // The uncertainty of a fitted parameter, from its lower (negative) and upper error: ± when they agree.
+    function uncertainty(lower, upper) {
+        if (lower === null || upper === null) return "–";
+        if (Math.abs(lower + upper) <= 0.01 * Math.max(Math.abs(lower), Math.abs(upper))) return `± ${formatNumber(upper, 2)}`;
+        return `${formatNumber(lower, 2)} / +${formatNumber(upper, 2)}`;
+    }
+
+    class FitForm {
+        constructor(root) {
+            this.root = root;
+            this.python = window.ausaxsPython;
+            this.listing = null;
+            this.running = false;
+            const saved = formStorage.get();
+
+            const field = (label, hint, ...controls) => element("div", { className: "ausaxs-fit__field" },
+                element("span", { className: "ausaxs-fit__label", textContent: label }),
+                hint ? element("span", { className: "ausaxs-fit__hint", textContent: hint }) : "",
+                element("div", { className: "ausaxs-fit__pick" }, ...controls));
+            this.input = element("input", { type: "file", hidden: true });
+            this.input.addEventListener("change", () => { this.upload(this.input.files, this.target); this.input.value = ""; });
+            const uploadFor = (target) => {
+                const b = button("ausaxs-playground__button ausaxs-playground__upload", "Upload…", "Copy a file from your computer into the playground folder of this browser. Nothing is sent anywhere.");
+                b.addEventListener("click", () => { this.target = target; this.input.click(); });
+                return b;
+            };
+            this.structure = element("select", { className: "ausaxs-fit__select" });
+            this.structure.setAttribute("aria-label", "Structure file");
+            this.data = element("select", { className: "ausaxs-fit__select" });
+            this.data.setAttribute("aria-label", "Data file");
+            this.wanted = { structure: saved.structure ?? "2epe.pdb", data: saved.data ?? "2epe.dat" };
+
+            const option = (value, text) => element("option", { value, textContent: text });
+            this.exv = element("select", { className: "ausaxs-fit__select" },
+                option("simple", "Simple (default)"), option("fraser", "Fraser"), option("grid", "Grid"));
+            this.exv.value = saved.exv ?? "simple";
+            const check = (label, checked) => {
+                const box = element("input", { type: "checkbox", checked });
+                return { box, label: element("label", { className: "ausaxs-fit__check" }, box, ` ${label}`) };
+            };
+            this.fitHydration = check("Hydration shell (cw)", saved.fitHydration ?? true);
+            this.fitExv = check("Excluded volume (cx)", saved.fitExv ?? false);
+            this.fitSolvent = check("Solvent density (cr)", saved.fitSolvent ?? false);
+            const number = (placeholder, value) => {
+                const n = element("input", { type: "number", step: "any", min: "0", placeholder, value: value ?? "", className: "ausaxs-fit__number" });
+                return n;
+            };
+            this.qmin = number("0.0001", saved.qmin);
+            this.qmin.setAttribute("aria-label", "Smallest q, in inverse ångström");
+            this.qmax = number("0.5", saved.qmax);
+            this.qmax.setAttribute("aria-label", "Largest q, in inverse ångström");
+            this.unit = element("select", { className: "ausaxs-fit__select" }, option("", "Guess from the values"), option("A", "Å⁻¹"), option("nm", "nm⁻¹"));
+            this.unit.value = saved.unit ?? "";
+            const options = disclosure("ausaxs-fit__options", "Options",
+                element("div", { className: "ausaxs-fit__option-grid" },
+                    field("Excluded volume model", "Fraser and Grid model the displaced solvent per atom", this.exv),
+                    field("Fitted parameters", "Besides the scale and the background", this.fitHydration.label, this.fitExv.label, this.fitSolvent.label),
+                    field("q range", "In Å⁻¹; empty for the default", this.qmin, element("span", { textContent: "to" }), this.qmax),
+                    field("Unit of q in the data", "", this.unit)));
+
+            this.fitButton = element("button", { type: "submit", className: "ausaxs-run__button ausaxs-fit__go", textContent: "Fit" });
+            this.cancelButton = button("ausaxs-playground__button ausaxs-playground__stop", "Cancel", "Stop the calculation");
+            this.cancelButton.hidden = true;
+            this.cancelButton.addEventListener("click", () => this.cancel());
+            this.status = element("span", { className: "ausaxs-fit__status" });
+            this.status.setAttribute("aria-live", "polite");
+
+            const form = element("form", { className: "ausaxs-fit__form" },
+                element("div", { className: "ausaxs-fit__inputs" },
+                    field("Structure", "PDB, mmCIF or XYZ", this.structure, uploadFor("structure")),
+                    field("Data", "Columns q, I and its error", this.data, uploadFor("data"))),
+                this.input, options,
+                element("div", { className: "ausaxs-fit__actions" }, this.fitButton, this.cancelButton, this.status));
+            form.addEventListener("submit", (e) => { e.preventDefault(); this.run(); });
+            form.addEventListener("change", () => this.update());
+
+            this.results = element("div", { className: "ausaxs-fit__results", hidden: true });
+            root.replaceChildren(form, this.results);
+            current = this; // receives the files dropped on the window
+
+            this.renderFiles();
+            this.update();
+            this.openIfReady();
+        }
+
+        setStatus(text) { this.status.textContent = text; }
+
+        choices() {
+            return {
+                structure: this.structure.value,
+                data: this.data.value,
+                exv: this.exv.value,
+                fitHydration: this.fitHydration.box.checked,
+                fitExv: this.fitExv.box.checked,
+                fitSolvent: this.fitSolvent.box.checked,
+                qmin: this.qmin.value,
+                qmax: this.qmax.value,
+                unit: this.unit.value,
+            };
+        }
+
+        // The form follows its choices: no data means only a profile, and the simple model has no cx to fit.
+        update() {
+            const choices = this.choices();
+            this.fitButton.textContent = choices.data ? "Fit" : "Calculate profile";
+            this.fitExv.box.disabled = choices.exv === "simple";
+            this.fitExv.label.classList.toggle("ausaxs-fit__check--off", choices.exv === "simple");
+            for (const c of [this.fitHydration, this.fitSolvent]) c.box.disabled = !choices.data;
+            if (choices.structure) this.wanted.structure = choices.structure;
+            this.wanted.data = choices.data;
+            formStorage.set(choices);
+        }
+
+        // The structures and the datasets of the playground folder, in the two lists.
+        renderFiles() {
+            const names = this.listing ? this.listing.map((f) => f.name) : [...EXAMPLES.structures, ...EXAMPLES.data];
+            const structures = names.filter((n) => STRUCTURE.test(n));
+            const data = names.filter((n) => !STRUCTURE.test(n) && !OUTPUT.test(n));
+            const fill = (select, list, wanted, none) => {
+                select.replaceChildren(...(none ? [element("option", { value: "", textContent: none })] : []),
+                    ...list.map((name) => element("option", { value: name, textContent: name })));
+                select.value = list.includes(wanted) ? wanted : (none ? "" : list[0] ?? "");
+            };
+            fill(this.structure, structures, this.wanted.structure, structures.length ? null : "No structure: upload one");
+            fill(this.data, data, this.wanted.data, "None: only calculate the profile");
+        }
+
+        async request(message) {
+            const reply = await this.python.send(message, (r) => { if (r.type === "status") this.setStatus(r.text); });
+            if (reply.error) throw Object.assign(new Error(reply.error), { stopped: reply.stopped });
+            this.showFolder(reply);
+            return reply;
+        }
+
+        showFolder(reply) {
+            if (!reply.files) return;
+            this.listing = reply.files;
+            this.renderFiles();
+            this.update();
+        }
+
+        async openIfReady() {
+            if (!this.python.alive && !(await pythonCached())) return;
+            if (!this.root.isConnected || this.listing) return;
+            try {
+                await this.request({ op: "open" });
+                if (!this.running) this.setStatus("Ready");
+            } catch (e) {
+                if (!e.stopped) this.setStatus(`Could not start Python: ${e.message}`);
+            }
+        }
+
+        // Upload files; the last one is chosen as the structure or the dataset, by target or else by its name.
+        async upload(fileList, target = null) {
+            const files = [...fileList];
+            if (!files.length) return;
+            this.setStatus(`Copying ${files.map((f) => f.name).join(", ")} into the playground folder…`);
+            try {
+                for (const file of files) {
+                    await this.request({ op: "write", name: file.name, data: new Uint8Array(await file.arrayBuffer()) });
+                    const as = target ?? (STRUCTURE.test(file.name) ? "structure" : "data");
+                    this.wanted[as] = file.name;
+                }
+                this.renderFiles();
+                this.update();
+                this.setStatus(`Added ${files.map((f) => f.name).join(", ")}`);
+            } catch (e) {
+                if (!e.stopped) this.setStatus(`Could not add the files: ${e.message}`);
+            }
+        }
+
+        cancel() {
+            this.python.stop();
+            this.setStatus("Cancelled");
+        }
+
+        async run() {
+            const choices = this.choices();
+            if (this.running || !choices.structure) return;
+            this.running = true;
+            this.fitButton.disabled = true;
+            this.cancelButton.hidden = false;
+            this.setStatus("Starting…");
+            const { cells, out } = fitCells(choices);
+            const code = `${cells.join("\n\n")}\n\n${resultCode(choices.data)}`;
+            const log = element("div", { className: "ausaxs-fit__log-output" });
+            const output = new this.python.Output(log, true);
+            let result = null;
+            let started = performance.now();
+            try {
+                const reply = await this.python.send({ code, page: this.python.newPage(), chain: 0, fresh: true, setup: "", playground: true }, (r) => {
+                    if (r.type === "status") {
+                        this.setStatus(r.text);
+                        if (r.text === "Running…") started = performance.now();
+                    } else if (r.type === "stdout" && r.text.startsWith(RESULT)) result = JSON.parse(r.text.slice(RESULT.length));
+                    else if (r.type === "stdout" || r.type === "stderr") output.print(r.text, r.type);
+                });
+                if (reply.stopped) return;
+                this.showFolder(reply);
+                output.done({ error: reply.error, figures: [] });
+                this.showResult({ choices, cells, out, result, figure: reply.figures[0], error: reply.error, log });
+                this.setStatus(reply.error ? "Failed" : `Done in ${((performance.now() - started) / 1000).toFixed(1)} s`);
+            } finally {
+                this.running = false;
+                this.fitButton.disabled = false;
+                this.cancelButton.hidden = true;
+            }
+        }
+
+        showResult({ choices, cells, out, result, figure, error, log }) {
+            const parts = [];
+            if (error) {
+                // the last line of the traceback says what went wrong; the whole of it is in the log
+                const reason = error.trim().split("\n").at(-1);
+                parts.push(element("div", { className: "ausaxs-fit__error" },
+                    element("strong", { textContent: "The calculation failed: " }), reason,
+                    element("span", { className: "ausaxs-fit__error-hint", textContent: " Check that the files are what the form expects; the AUSAXS output below has the details." })));
+            }
+            if (result) {
+                const stat = (value, label) => element("div", { className: "ausaxs-fit__stat" },
+                    element("span", { className: "ausaxs-fit__stat-value", textContent: value }),
+                    element("span", { className: "ausaxs-fit__stat-label", textContent: label }));
+                const stats = [];
+                if (result.chi2r !== undefined) stats.push(stat(formatNumber(result.chi2r, 3), "reduced χ²"));
+                stats.push(stat(`${formatNumber(result.rg, 3)} Å`, "radius of gyration"));
+                if (result.dof !== undefined) stats.push(stat(String(result.dof), "degrees of freedom"));
+                parts.push(element("div", { className: "ausaxs-fit__stats" }, ...stats));
+                if (result.params) {
+                    const rows = Object.entries(result.params).map(([name, [value, lower, upper]]) => element("tr", {},
+                        element("td", {}, element("code", { textContent: name }), ` ${PARAMETERS[name] ?? ""}`),
+                        element("td", { textContent: formatNumber(value) }),
+                        element("td", { textContent: uncertainty(lower, upper) })));
+                    parts.push(element("table", { className: "ausaxs-fit__params" },
+                        element("thead", {}, element("tr", {}, element("th", { textContent: "Parameter" }), element("th", { textContent: "Value" }), element("th", { textContent: "Uncertainty" }))),
+                        element("tbody", {}, ...rows)));
+                }
+            }
+            if (figure) parts.push(element("img", { className: "ausaxs-fit__figure", src: figure, alt: choices.data ? "The data with the fitted curve, and the residuals below" : "The SAXS profile of the structure" }));
+
+            const actions = [];
+            if (!error && this.listing?.some((f) => f.name === out)) {
+                const b = button("ausaxs-playground__button ausaxs-playground__download-button", `Download ${out}`, `Save ${out} to your computer`);
+                b.addEventListener("click", async () => {
+                    try {
+                        saveBytes(out, (await this.request({ op: "read", name: out })).data);
+                    } catch (e) {
+                        if (!e.stopped) this.setStatus(`Could not download ${out}: ${e.message}`);
+                    }
+                });
+                actions.push(b);
+            }
+            if (figure) {
+                const b = button("ausaxs-playground__button ausaxs-playground__download-button", "Download the plot", "Save the plot as a PNG image");
+                b.addEventListener("click", () => saveBytes(`${stem(out)}.png`, figure));
+                actions.push(b);
+            }
+            const notebook = button("ausaxs-playground__button ausaxs-fit__notebook", "Open in notebook", "Open the Python code of this calculation in the notebook, to change it or build on it");
+            notebook.addEventListener("click", () => this.openInNotebook(cells));
+            actions.push(notebook);
+            parts.push(element("div", { className: "ausaxs-fit__downloads" }, ...actions));
+
+            parts.push(disclosure("ausaxs-fit__log", "AUSAXS output", log, !!error));
+            this.results.replaceChildren(...parts);
+            this.results.hidden = false;
+            if (this.results.getBoundingClientRect().top > window.innerHeight - 64) this.results.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        openInNotebook(cells) {
+            try { localStorage.setItem(IMPORT, JSON.stringify({ cells })); } catch { /* the notebook opens without it */ }
+            const link = document.querySelector(".ausaxs-modes a[href*='notebook']");
+            if (link) link.click(); // instant navigation keeps Python running
+        }
+    }
+
+    // The cells "Open in notebook" handed over, if any, once.
+    function takeImport() {
+        try {
+            const cells = JSON.parse(localStorage.getItem(IMPORT))?.cells;
+            localStorage.removeItem(IMPORT);
+            return Array.isArray(cells) && cells.every((c) => typeof c === "string") ? cells : null;
+        } catch {
+            return null;
+        }
+    }
+
     // Files dragged over any part of the window are uploaded to the playground, on its page only: elsewhere the
     // browser does what it always does. An overlay covers the window while they are dragged, and says where they go.
     // Its text ignores the pointer, so the overlay only gets a dragleave when the files leave the window; browsers
@@ -595,5 +1001,7 @@
     document$.subscribe(({ body }) => {
         const root = body.querySelector("#ausaxs-playground");
         if (root) new Playground(root, readExamples(body));
+        const form = body.querySelector("#ausaxs-fit");
+        if (form) new FitForm(form);
     });
 })();
