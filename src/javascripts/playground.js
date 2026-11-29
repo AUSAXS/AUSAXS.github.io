@@ -1179,7 +1179,24 @@
         return examples;
     }
 
+    // The box that says everything runs locally, closed with its ✕ button: on both pages, and for later visits, as
+    // remembered in localStorage.
+    const LOCAL_NOTE = "ausaxs-playground-local-note-closed";
+    function closableNote(box) {
+        let closed = false;
+        try { closed = localStorage.getItem(LOCAL_NOTE) === "1"; } catch { /* shown */ }
+        if (closed) {
+            box.hidden = true;
+            return;
+        }
+        box.append(iconButton("ausaxs-local__close", "Close this note", () => {
+            box.hidden = true;
+            try { localStorage.setItem(LOCAL_NOTE, "1"); } catch { /* closed on this page only */ }
+        }));
+    }
+
     document$.subscribe(({ body }) => {
+        for (const box of body.querySelectorAll(".ausaxs-local")) closableNote(box);
         // not #ausaxs-playground, which is the anchor of the heading "AUSAXS playground"
         const root = body.querySelector("#ausaxs-notebook");
         if (root) new Playground(root, readExamples(body));

@@ -1244,16 +1244,49 @@
 
 /* The AUSAXS playground (playground/*.md, playground.js): the notebook, a toolbar, the files of the playground folder
    and the cells, and Online fitting, a form with its results. They reuse the Run button and the output styles of the
-   examples. The box that says everything runs locally has its lock icon centred beside the text. */
+   examples. The box that says everything runs locally has its lock icon centred beside the text, and a close button
+   in its top right corner. */
 .md-typeset .ausaxs-local {
+  position: relative;
   display: flex;
   gap: 0.7rem;
   align-items: center;
   margin: 1em 0;
-  padding: 0.7rem 0.9rem;
+  padding: 0.7rem 2.2rem 0.7rem 0.9rem;
   border: 1px solid var(--ausaxs-gold-line);
   border-radius: 0.2rem;
   background-color: var(--ausaxs-gold-soft);
+}
+
+.md-typeset .ausaxs-local[hidden] {
+  display: none;
+}
+
+.md-typeset .ausaxs-local__close {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  display: inline-flex;
+  padding: 0.25rem;
+  color: var(--md-default-fg-color--light);
+  border-radius: 0.2rem;
+  cursor: pointer;
+  transition: color 125ms, background-color 125ms;
+}
+
+.md-typeset .ausaxs-local__close:hover,
+.md-typeset .ausaxs-local__close:focus-visible {
+  color: var(--ausaxs-gold-text);
+  background-color: var(--ausaxs-gold-line);
+}
+
+.md-typeset .ausaxs-local__close::before {
+  content: "";
+  width: 0.8rem;
+  height: 0.8rem;
+  background-color: currentcolor;
+  -webkit-mask: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>') center / contain no-repeat;
+  mask: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>') center / contain no-repeat;
 }
 
 /* the paragraph of the icon, which would otherwise be squeezed by the text beside it */
