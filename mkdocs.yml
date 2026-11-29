@@ -160,6 +160,10 @@ plugins:
   # nothing to Google Fonts or jsDelivr (see privacy.md). Its downloads are cached in .cache/.
   - privacy
 
+# pages linked from elsewhere, such as the footer, rather than the navigation
+not_in_nav: |
+  /privacy.md
+
 validation:
   omitted_files: warn
   absolute_links: warn

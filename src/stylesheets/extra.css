@@ -1262,6 +1262,20 @@
   display: none;
 }
 
+/* "Delete everything" of the privacy page (privacy.md), with its outcome beside it */
+.md-typeset .ausaxs-forget {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin: 1em 0;
+  font-size: 0.75rem;
+}
+
+.md-typeset .ausaxs-forget__status {
+  color: var(--md-default-fg-color--light);
+}
+
 .md-typeset .ausaxs-local__close {
   position: absolute;
   top: 0.3rem;

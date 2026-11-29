@@ -1198,8 +1198,46 @@
         }));
     }
 
+    // "Delete everything" of the privacy page (privacy.md): the local storage of the playground (its keys start with
+    // "ausaxs-"; the theme's own settings are left alone), the Cache Storage of Python, and the IndexedDB database of
+    // the playground folder, named after its mount point (see run-python-worker.js). Python is stopped first, as its
+    // worker holds the database open; another tab of the site holding it delays the deletion until that tab closes.
+    function forgetButton(box) {
+        const status = element("span", { className: "ausaxs-forget__status" });
+        status.setAttribute("aria-live", "polite");
+        const go = button("ausaxs-playground__button ausaxs-playground__clear", "Delete everything", "Delete everything this site keeps in your browser");
+        go.addEventListener("click", async () => {
+            if (!confirm("Delete everything this site keeps in your browser: your files, your notebook, your settings, and Python? This cannot be undone.")) return;
+            go.disabled = true;
+            window.ausaxsPython?.stop();
+            try {
+                for (const key of Object.keys(localStorage)) if (key.startsWith("ausaxs-")) localStorage.removeItem(key);
+            } catch { /* no local storage */ }
+            try {
+                for (const name of await caches.keys()) if (name.startsWith("ausaxs-python ")) await caches.delete(name);
+            } catch { /* no Cache Storage */ }
+            let blocked = false;
+            try {
+                const listed = indexedDB.databases ? (await indexedDB.databases()).map((db) => db.name) : [];
+                const names = new Set([...listed.filter((name) => name?.endsWith("/playground")), "/home/pyodide/playground"]);
+                await Promise.all([...names].map((name) => new Promise((resolve) => {
+                    const request = indexedDB.deleteDatabase(name);
+                    request.onsuccess = request.onerror = () => resolve();
+                    request.onblocked = () => { blocked = true; resolve(); };
+                })));
+            } catch { /* no IndexedDB */ }
+            status.textContent = blocked
+                ? "Deleted, except your files, which are deleted once the other tabs of this site are closed."
+                : "Deleted. The site keeps nothing in your browser now, apart from the colour scheme of the theme.";
+            go.disabled = false;
+        });
+        box.replaceChildren(go, status);
+    }
+
     document$.subscribe(({ body }) => {
         for (const box of body.querySelectorAll(".ausaxs-local")) closableNote(box);
+        const forget = body.querySelector("#ausaxs-forget");
+        if (forget) forgetButton(forget);
         // not #ausaxs-playground, which is the anchor of the heading "AUSAXS playground"
         const root = body.querySelector("#ausaxs-notebook");
         if (root) new Playground(root, readExamples(body));

@@ -19,7 +19,7 @@ Fit an atomic structure to a SAXS measurement, or calculate its SAXS profile, wi
 :material-shield-lock-outline:{ .ausaxs-local__icon }
 
 <div markdown>
-**Everything runs locally, on your own computer.** AUSAXS runs inside this browser tab, with [Pyodide](https://pyodide.org/). Uploading a file only copies it into the playground folder, which this browser keeps on your computer and shares with the [Python notebook](notebook.md). Nothing is sent to a server. The only network traffic is the one-time download of Python and AUSAXS.
+**Everything runs locally, on your own computer.** AUSAXS runs inside this browser tab, with [Pyodide](https://pyodide.org/). Uploading a file only copies it into the playground folder, which this browser keeps on your computer and shares with the [Python notebook](notebook.md). Nothing is sent to a server. The only network traffic is the download of Python and AUSAXS, once, and a check for a newer AUSAXS whenever Python starts; the [privacy page](../privacy.md) has the details.
 </div>
 </div>
 

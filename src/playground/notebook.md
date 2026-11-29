@@ -19,7 +19,7 @@ Use pyAUSAXS right here, with nothing to install: a notebook of Python cells, ru
 :material-shield-lock-outline:{ .ausaxs-local__icon }
 
 <div markdown>
-**Everything runs locally, on your own computer.** Python and pyAUSAXS run inside this browser tab, with [Pyodide](https://pyodide.org/). Uploading a file only copies it into the playground folder, which this browser keeps on your computer. Nothing is sent to a server. Your files and your code stay in this browser until you remove them, with **Clear files** and **Reset notebook**. The only network traffic is the one-time download of Python and pyAUSAXS.
+**Everything runs locally, on your own computer.** Python and pyAUSAXS run inside this browser tab, with [Pyodide](https://pyodide.org/). Uploading a file only copies it into the playground folder, which this browser keeps on your computer. Nothing is sent to a server. Your files and your code stay in this browser until you remove them, with **Clear files** and **Reset notebook**. The only network traffic is the download of Python and pyAUSAXS, once, and a check for a newer pyAUSAXS whenever Python starts; the [privacy page](../privacy.md) has the details.
 </div>
 </div>
 
