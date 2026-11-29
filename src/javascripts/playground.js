@@ -112,6 +112,54 @@
     };
     const visible = (files) => files.filter((f) => !(f.example && hiddenExamples.has(f.name)));
 
+    // The display settings of the notebook, for readability: the size of the code and its output, and its colours,
+    // those of the site, high contrast, or without syntax colours. The stylesheet does the rest, from
+    // --ausaxs-code-scale and data-colors on the notebook. Kept in localStorage.
+    const DISPLAY = "ausaxs-playground-display";
+    const SIZES = [["0.85", "Small"], ["1", "Normal"], ["1.2", "Large"], ["1.45", "Larger"], ["1.75", "Largest"]];
+    const COLORS = [["site", "As the site"], ["high", "High contrast"], ["plain", "No syntax colours"]];
+    const displaySettings = {
+        get() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(DISPLAY)) ?? {};
+                return {
+                    size: SIZES.some(([v]) => v === saved.size) ? saved.size : "1",
+                    colors: COLORS.some(([v]) => v === saved.colors) ? saved.colors : "site",
+                };
+            } catch {
+                return { size: "1", colors: "site" };
+            }
+        },
+        set(settings) { try { localStorage.setItem(DISPLAY, JSON.stringify(settings)); } catch { /* not kept */ } },
+        apply(root, { size, colors }) {
+            root.style.setProperty("--ausaxs-code-scale", size);
+            root.dataset.colors = colors;
+        },
+    };
+
+    // Save data, bytes or a string, as a file name on the visitor's computer.
+    function saveFile(name, data, type = "application/octet-stream") {
+        const url = URL.createObjectURL(new Blob([data], { type }));
+        const link = element("a", { href: url, download: name });
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    // The cells as one Python script, to run on one's own computer. "# %%" starts each cell, which VS Code, Spyder and
+    // PyCharm run one at a time, as in a notebook.
+    function script(cells) {
+        const header = [
+            `# pyAUSAXS code from the AUSAXS playground, ${location.origin}${location.pathname}`,
+            "#",
+            "# To run it on your own computer, install pyAUSAXS and matplotlib (pip install pyausaxs matplotlib), and run",
+            "# it in the folder that holds the files it names. Those of the playground can be downloaded from its file list.",
+            "# Each \"# %%\" starts a cell, which VS Code, Spyder and PyCharm can run one at a time, as in a notebook.",
+        ];
+        return `${header.join("\n")}\n\n${cells.map((code) => `# %%\n${code.trim()}\n`).join("\n")}`;
+    }
+
     // Whether this browser holds Python already, so starting it takes seconds rather than a download.
     async function pythonCached() {
         try {
@@ -124,7 +172,7 @@
     const formatSize = (bytes) => bytes < 1e3 ? `${bytes} B` : bytes < 1e6 ? `${(bytes / 1e3).toFixed(1)} kB` : `${(bytes / 1e6).toFixed(1)} MB`;
 
     // Colours and fonts of the site's own code blocks (Material's --md-code-* variables), so the editor follows the
-    // light and dark scheme with them.
+    // light and dark scheme with them, and the display settings, which set those variables and --ausaxs-code-scale.
     function editorTheme(cm) {
         const color = (name) => `var(--md-code-hl-${name}-color)`;
         const style = cm.HighlightStyle.define([
@@ -138,7 +186,7 @@
             { tag: [cm.tags.punctuation, cm.tags.bracket], color: color("punctuation") },
         ]);
         const theme = cm.EditorView.theme({
-            "&": { fontSize: "0.85em", color: "var(--md-code-fg-color)", backgroundColor: "var(--md-code-bg-color)" },
+            "&": { fontSize: "calc(0.85em * var(--ausaxs-code-scale, 1))", color: "var(--md-code-fg-color)", backgroundColor: "var(--md-code-bg-color)" },
             "&.cm-focused": { outline: "none" },
             ".cm-scroller": { fontFamily: "var(--md-code-font-family)", lineHeight: "1.6" },
             ".cm-content": { caretColor: "var(--md-code-fg-color)", padding: "0.5em 0" },
@@ -300,9 +348,16 @@
             resetButton.addEventListener("click", () => this.reset());
             const clearButton = button("ausaxs-playground__button ausaxs-playground__clear", "Clear files", "Remove all your files from the playground folder. The example files stay, as the examples need them.");
             clearButton.addEventListener("click", () => this.clearFiles());
+            const scriptButton = button("ausaxs-playground__button ausaxs-playground__download", "Download script", "Save the cells as a Python script, to run on your own computer");
+            scriptButton.addEventListener("click", () => {
+                saveFile("ausaxs_notebook.py", script(this.cells.map((cell) => cell.code)), "text/x-python");
+                this.setStatus("Saved the cells as ausaxs_notebook.py");
+            });
+            const display = this.displayPanel();
             const bar = element("div", { className: "ausaxs-playground__bar" },
                 this.runAllButton, this.stopButton, uploadButton, input, this.select, this.status,
-                element("span", { className: "ausaxs-playground__end" }, resetButton, clearButton));
+                element("span", { className: "ausaxs-playground__end" }, scriptButton, display.button, resetButton, clearButton),
+                display.panel);
 
             this.files = element("div", { className: "ausaxs-playground__files" });
             this.cellBox = element("div", { className: "ausaxs-playground__cells" });
@@ -325,6 +380,36 @@
         }
 
         setStatus(text) { this.status.textContent = text; }
+
+        // The Display button, and the panel of display settings it opens, in the toolbar (see displaySettings).
+        displayPanel() {
+            const settings = displaySettings.get();
+            displaySettings.apply(this.root, settings);
+            const choice = (label, options, value, onChange) => {
+                const select = element("select", { className: "ausaxs-playground__select" },
+                    ...options.map(([v, text]) => element("option", { value: v, textContent: text })));
+                select.value = value;
+                select.addEventListener("change", () => onChange(select.value));
+                return element("label", { className: "ausaxs-playground__setting" }, element("span", { textContent: label }), select);
+            };
+            const change = (key) => (value) => {
+                settings[key] = value;
+                displaySettings.apply(this.root, settings);
+                displaySettings.set(settings);
+            };
+            const panel = element("div", { className: "ausaxs-playground__display-panel", hidden: true, id: "ausaxs-notebook-display" },
+                choice("Text size of the code and its output", SIZES, settings.size, change("size")),
+                choice("Colours of the code", COLORS, settings.colors, change("colors")),
+                element("span", { className: "ausaxs-playground__setting-hint", textContent: "The light and dark scheme of the site is switched in its header; the browser's zoom enlarges the whole page." }));
+            const toggle = button("ausaxs-playground__button ausaxs-playground__display", "Display", "Text size and colours of the code");
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-controls", panel.id);
+            toggle.addEventListener("click", () => {
+                panel.hidden = !panel.hidden;
+                toggle.setAttribute("aria-expanded", String(!panel.hidden));
+            });
+            return { button: toggle, panel };
+        }
 
         // The cells
 
@@ -586,7 +671,8 @@
             }
         }
 
-        // Remove a file; an example file is only hidden, as the examples need it.
+        // Remove a file, without asking, as it is only a copy: uploading it again is quick. An example file is only
+        // hidden, as the examples need it.
         async removeFile(name, example) {
             if (example) {
                 hiddenExamples.hide(name);
@@ -594,9 +680,9 @@
                 this.setStatus(`Hid the example file ${name}; the examples still use it`);
                 return;
             }
-            if (!confirm(`Remove ${name} from the playground folder? This cannot be undone.`)) return;
             try {
                 await this.request({ op: "remove", name });
+                this.setStatus(`Removed ${name}`);
             } catch (e) {
                 if (!e.stopped) this.setStatus(`Could not remove ${name}: ${e.message}`);
             }
@@ -1015,6 +1101,9 @@
                 b.addEventListener("click", () => saveBytes(`${stem(out)}.png`, figure));
                 actions.push(b);
             }
+            const scriptButton = button("ausaxs-playground__button ausaxs-playground__download-button", "Download script", "Save the Python code of this calculation, to run it on your own computer");
+            scriptButton.addEventListener("click", () => saveFile(`${stem(out)}.py`, script(cells), "text/x-python"));
+            actions.push(scriptButton);
             const notebook = button("ausaxs-playground__button ausaxs-fit__notebook", "Open in notebook", "Open the Python code of this calculation in the notebook, to change it or build on it");
             notebook.addEventListener("click", () => this.openInNotebook(cells));
             actions.push(notebook);
@@ -1089,7 +1178,8 @@
     }
 
     document$.subscribe(({ body }) => {
-        const root = body.querySelector("#ausaxs-playground");
+        // not #ausaxs-playground, which is the anchor of the heading "AUSAXS playground"
+        const root = body.querySelector("#ausaxs-notebook");
         if (root) new Playground(root, readExamples(body));
         const form = body.querySelector("#ausaxs-fit");
         if (form) new FitForm(form);

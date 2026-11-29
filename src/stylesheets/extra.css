@@ -1242,12 +1242,13 @@
   color: var(--ausaxs-red);
 }
 
-/* The AUSAXS playground (playground/*.md, playground.js): the notebook, a toolbar, the files of the playground folder and the cells,
-   and Fit online, a form with its results. They reuse the Run button and the output styles of the examples. */
+/* The AUSAXS playground (playground/*.md, playground.js): the notebook, a toolbar, the files of the playground folder
+   and the cells, and Fit online, a form with its results. They reuse the Run button and the output styles of the
+   examples. The box that says everything runs locally has its lock icon centred beside the text. */
 .md-typeset .ausaxs-local {
   display: flex;
   gap: 0.7rem;
-  align-items: flex-start;
+  align-items: center;
   margin: 1em 0;
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--ausaxs-gold-line);
@@ -1447,6 +1448,87 @@
   gap: 0.5rem;
 }
 
+.md-typeset .ausaxs-playground__display::before {
+  --ausaxs-icon: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 4v3h5v12h3V7h5V4H2m19 5h-9v3h3v7h3v-7h3V9z"/></svg>');
+}
+
+/* The display settings of the notebook (see displaySettings in playground.js), a row of the toolbar when opened */
+.md-typeset .ausaxs-playground__display-panel {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 0.5rem 1.4rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--ausaxs-code-border);
+}
+
+.md-typeset .ausaxs-playground__display-panel[hidden] {
+  display: none;
+}
+
+.md-typeset .ausaxs-playground__setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.md-typeset .ausaxs-playground__setting-hint {
+  flex-basis: 100%;
+  color: var(--md-default-fg-color--light);
+}
+
+/* --ausaxs-code-scale sizes the code and the output of the cells (the editor reads it in its theme) */
+.md-typeset .ausaxs-cell__output {
+  font-size: calc(1em * var(--ausaxs-code-scale, 1));
+}
+
+/* High contrast: black on white, or white on black, with darker or lighter syntax colours, all at least 7:1 */
+.md-typeset .ausaxs-playground[data-colors="high"] {
+  --md-code-fg-color: #000;
+  --md-code-bg-color: #fff;
+  --md-code-hl-keyword-color: #00309c;
+  --md-code-hl-string-color: #005a00;
+  --md-code-hl-number-color: #9b0000;
+  --md-code-hl-comment-color: #4a4a4a;
+  --md-code-hl-function-color: #6a1b9a;
+  --md-code-hl-constant-color: #7a3e00;
+  --md-code-hl-operator-color: #000;
+  --md-code-hl-punctuation-color: #000;
+  --md-default-fg-color--light: var(--md-default-fg-color);
+  --md-default-fg-color--lighter: var(--md-default-fg-color);
+  --ausaxs-code-border: #000;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .ausaxs-playground[data-colors="high"] {
+  --md-code-fg-color: #fff;
+  --md-code-bg-color: #000;
+  --md-code-hl-keyword-color: #9ecbff;
+  --md-code-hl-string-color: #8ddb8c;
+  --md-code-hl-number-color: #ffb3ad;
+  --md-code-hl-comment-color: #cfcfcf;
+  --md-code-hl-function-color: #e2b6ff;
+  --md-code-hl-constant-color: #ffd48a;
+  --md-code-hl-operator-color: #fff;
+  --md-code-hl-punctuation-color: #fff;
+  --ausaxs-code-border: #fff;
+}
+
+/* No syntax colours: all of the code in the colour of its text */
+.md-typeset .ausaxs-playground[data-colors="plain"] {
+  --md-code-hl-keyword-color: var(--md-code-fg-color);
+  --md-code-hl-string-color: var(--md-code-fg-color);
+  --md-code-hl-number-color: var(--md-code-fg-color);
+  --md-code-hl-comment-color: var(--md-code-fg-color);
+  --md-code-hl-function-color: var(--md-code-fg-color);
+  --md-code-hl-constant-color: var(--md-code-fg-color);
+  --md-code-hl-operator-color: var(--md-code-fg-color);
+  --md-code-hl-punctuation-color: var(--md-code-fg-color);
+  --md-code-hl-name-color: var(--md-code-fg-color);
+  --md-code-hl-variable-color: var(--md-code-fg-color);
+  --md-code-hl-generic-color: var(--md-code-fg-color);
+}
+
 .md-typeset .ausaxs-playground__files {
   padding: 0.5rem 0.8rem;
   font-size: 0.7rem;
@@ -1568,7 +1650,7 @@
   width: 100%;
   padding: 0.5em 1em;
   font-family: var(--md-code-font-family);
-  font-size: 0.85em;
+  font-size: calc(0.85em * var(--ausaxs-code-scale, 1));
   line-height: 1.6;
   tab-size: 4;
   color: var(--md-code-fg-color);

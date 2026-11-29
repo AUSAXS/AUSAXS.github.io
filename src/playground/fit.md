@@ -32,6 +32,6 @@ AUSAXS calculates the scattering of the structure with the Debye equation, with 
 
 **Files.** The structure can be a PDB, mmCIF or XYZ file. The dataset is a text file with columns q, I and the error of I; the unit of q, Å⁻¹ or nm⁻¹, is guessed from its values, or set under **Options**. Without a dataset, AUSAXS calculates the profile of the structure from q = 10⁻⁴ to 0.5 Å⁻¹. The fitted curve can be downloaded as a text file with columns q, I, its error and the fit.
 
-**Going further.** **Open in notebook** opens the Python code of the fit in the [Python notebook](notebook.md), to change it or build on it. The first fit downloads Python and AUSAXS, about 25 MB, which can take a minute; after that the browser keeps them. Large structures are slower here than with the [installed AUSAXS](../getting-started/installation.md), which also has the GUI and the command-line tools.
+**Going further.** **Open in notebook** opens the Python code of the fit in the [Python notebook](notebook.md), to change it or build on it, and **Download script** saves it to run on your own computer. The first fit downloads Python and AUSAXS, about 25 MB, which can take a minute; after that the browser keeps them. Large structures are slower here than with the [installed AUSAXS](../getting-started/installation.md), which also has the GUI and the command-line tools.
 
 If you use the results in published work, please [cite AUSAXS](../documentation/citing.md).
