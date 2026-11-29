@@ -773,7 +773,7 @@
                 remove.title = file.example ? `Hide the example file ${file.name} from this list. The examples still use it.` : `Remove ${file.name} from the playground folder`;
                 return element("li", { className: "ausaxs-playground__file" },
                     element("code", { textContent: file.name }),
-                    element("span", { className: "ausaxs-playground__file-meta", textContent: [file.size === null ? "" : formatSize(file.size), file.example ? "example" : ""].filter(Boolean).join(" · ") }),
+                    file.example || file.size === null ? "" : element("span", { className: "ausaxs-playground__file-meta", textContent: formatSize(file.size) }),
                     download, remove);
             });
             const note = !this.listing
