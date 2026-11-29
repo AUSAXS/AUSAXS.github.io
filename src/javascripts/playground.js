@@ -19,13 +19,16 @@
 // by the comment on its first line, and the blocks ```python {.playground .continue} after it are its further cells.
 // The first example is the starting one. tests/examples/run_examples.mjs runs them like the other examples.
 //
-// The editor is CodeMirror 6, from jsDelivr. Its packages import each other by name, and jsDelivr's +esm builds pin
-// those imports to different versions of the same package, which breaks CodeMirror (it allows one copy of each). So the
-// packages are loaded as they are published, with an import map that pins every one of them to a single version. To
-// update CodeMirror, move these versions together, keeping the imports of every file in the map. Without the editor,
-// e.g. with the CDN blocked, the code is edited in plain text areas.
+// The editor is CodeMirror 6, served by the site: hooks/vendor_codemirror.py downloads the files of PACKAGES from
+// jsDelivr at build time, into assets/external/cdn.jsdelivr.net/npm/, next to the files of the privacy plugin, so the
+// page contacts no other server. Its packages import each other by name, and jsDelivr's +esm builds pin those imports
+// to different versions of the same package, which breaks CodeMirror (it allows one copy of each). So the packages are
+// loaded as they are published, with an import map that pins every one of them to a single version. To update
+// CodeMirror, move these versions together, keeping the imports of every file in the map; the hook reads them from
+// here. Without the editor, the code is edited in plain text areas.
 
 (() => {
+    // "name": "package@version/file", one per line, as the hook reads them
     const PACKAGES = {
         "@codemirror/state": "@codemirror/state@6.5.2/dist/index.js",
         "@codemirror/view": "@codemirror/view@6.38.6/dist/index.js",
@@ -42,7 +45,7 @@
         "style-mod": "style-mod@4.1.2/src/style-mod.js",
         "w3c-keyname": "w3c-keyname@2.2.8/index.js",
     };
-    const CDN = "https://cdn.jsdelivr.net/npm/";
+    const VENDOR = new URL("../assets/external/cdn.jsdelivr.net/npm/", document.currentScript.src).href;
     const STORAGE = "ausaxs-playground-notebook";
 
     // CodeMirror, loaded once. The import map has to be in place before the first module is imported; nothing else
@@ -50,7 +53,7 @@
     let codemirror = null;
     const loadCodeMirror = () => codemirror ??= (async () => {
         if (!document.querySelector("script[data-ausaxs-importmap]")) {
-            const map = Object.fromEntries(Object.entries(PACKAGES).map(([name, path]) => [name, CDN + path]));
+            const map = Object.fromEntries(Object.entries(PACKAGES).map(([name, path]) => [name, VENDOR + path]));
             const script = Object.assign(document.createElement("script"), { type: "importmap", textContent: JSON.stringify({ imports: map }) });
             script.dataset.ausaxsImportmap = "";
             document.head.append(script);
