@@ -155,6 +155,9 @@ extra_css:
 
 plugins:
   - search
+  # Downloads the external fonts, stylesheets and scripts at build time and serves them from the site, so a visit sends
+  # nothing to Google Fonts or jsDelivr (see privacy.md). Its downloads are cached in .cache/.
+  - privacy
 
 validation:
   omitted_files: warn

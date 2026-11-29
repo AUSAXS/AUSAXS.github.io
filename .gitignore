@@ -5,3 +5,4 @@ __pycache__/
 /src/documentation/*/
 /src/pyausaxs/reference/
 node_modules/
+.cache/
