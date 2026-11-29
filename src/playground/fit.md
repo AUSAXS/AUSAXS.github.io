@@ -6,9 +6,9 @@ hide:
   - toc
 ---
 
-# AUSAXS online
+# AUSAXS playground
 
-<nav class="ausaxs-modes" aria-label="Versions of AUSAXS online" markdown>
+<nav class="ausaxs-modes" aria-label="Pages of the AUSAXS playground" markdown>
 [Fit online](fit.md){ .ausaxs-modes__item .ausaxs-modes__item--current aria-current="page" }
 [Python notebook](notebook.md){ .ausaxs-modes__item }
 </nav>

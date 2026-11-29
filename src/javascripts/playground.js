@@ -1,6 +1,6 @@
-// AUSAXS online: the Python notebook (online/notebook.md), a notebook of code cells that run in the browser with Pyodide
-// and pyAUSAXS, in the worker of run-python.js, which this script shares through window.ausaxsPython; and Fit online
-// (online/fit.md), a form for the same, without code (see FitForm below).
+// The AUSAXS playground: the Python notebook (playground/notebook.md), a notebook of code cells that run in the browser
+// with Pyodide and pyAUSAXS, in the worker of run-python.js, which this script shares through window.ausaxsPython; and
+// Fit online (playground/fit.md), a form for the same, without code (see FitForm below).
 //
 // The cells share one Python namespace, and the settings carry over from cell to cell, as in Jupyter. "Run all" starts
 // a fresh namespace, with the default settings, and runs every cell from the top. Running a single cell continues the
@@ -11,7 +11,9 @@
 // the site, so the uploaded files and the files the code writes survive a reload. They never leave the browser. Python
 // starts with the first run or upload, or at once for a visitor whose browser already holds it (in the Cache Storage),
 // to list the files. The cells are kept in localStorage. "Reset notebook" replaces them with the starting example, and
-// "Clear files" empties the folder (the example files are put back).
+// "Clear files" removes the visitor's files. The example files cannot be removed, as the examples need them (the worker
+// puts them back whenever they are missing); removing one only hides it from the lists, here and in Fit online, until
+// "Show the example files" (see hiddenExamples).
 //
 // The examples are the ```python {.playground} blocks of the page, which are hidden. A block starts an example, named
 // by the comment on its first line, and the blocks ```python {.playground .continue} after it are its further cells.
@@ -85,6 +87,30 @@
         },
         set(cells) { try { localStorage.setItem(STORAGE, JSON.stringify({ cells })); } catch { /* private window: not kept */ } },
     };
+
+    // The example files the visitor hid, kept in localStorage (or for this page only, without it).
+    const HIDDEN = "ausaxs-playground-hidden";
+    const hiddenExamples = {
+        names: (() => {
+            try {
+                const names = JSON.parse(localStorage.getItem(HIDDEN));
+                return new Set(Array.isArray(names) ? names.filter((n) => typeof n === "string") : []);
+            } catch {
+                return new Set();
+            }
+        })(),
+        has(name) { return this.names.has(name); },
+        hide(name) { this.names.add(name); this.save(); },
+        show(name) { if (this.names.delete(name)) this.save(); },
+        showAll() { this.names.clear(); this.save(); },
+        save() {
+            try {
+                if (this.names.size) localStorage.setItem(HIDDEN, JSON.stringify([...this.names]));
+                else localStorage.removeItem(HIDDEN);
+            } catch { /* private window: for this page only */ }
+        },
+    };
+    const visible = (files) => files.filter((f) => !(f.example && hiddenExamples.has(f.name)));
 
     // Whether this browser holds Python already, so starting it takes seconds rather than a download.
     async function pythonCached() {
@@ -180,7 +206,11 @@
                         cm.indentOnInput(),
                         cm.bracketMatching(),
                         cm.closeBrackets(),
-                        cm.autocompletion({ override: [complete], activateOnTypingDelay: 150 }),
+                        // none in comments, where every word typed would bring up completions
+                        cm.autocompletion({
+                            override: [(context) => cm.syntaxTree(context.state).resolveInner(context.pos, -1).name === "Comment" ? null : complete(context)],
+                            activateOnTypingDelay: 150,
+                        }),
                         cm.highlightActiveLine(),
                         cm.keymap.of([...cm.closeBracketsKeymap, ...cm.defaultKeymap, ...cm.historyKeymap, cm.indentWithTab]),
                         cm.EditorView.lineWrapping,
@@ -268,7 +298,7 @@
             this.status.setAttribute("aria-live", "polite");
             const resetButton = button("ausaxs-playground__button ausaxs-playground__reset", "Reset notebook", "Replace all cells with the starting example. Your files are kept.");
             resetButton.addEventListener("click", () => this.reset());
-            const clearButton = button("ausaxs-playground__button ausaxs-playground__clear", "Clear files", "Remove all your files from the playground folder. The example files are put back.");
+            const clearButton = button("ausaxs-playground__button ausaxs-playground__clear", "Clear files", "Remove all your files from the playground folder. The example files stay, as the examples need them.");
             clearButton.addEventListener("click", () => this.clearFiles());
             const bar = element("div", { className: "ausaxs-playground__bar" },
                 this.runAllButton, this.stopButton, uploadButton, input, this.select, this.status,
@@ -532,7 +562,10 @@
             const names = files.map((f) => f.name).join(", ");
             this.setStatus(`Copying ${names} into the playground folder…`);
             try {
-                for (const file of files) await this.request({ op: "write", name: file.name, data: new Uint8Array(await file.arrayBuffer()) });
+                for (const file of files) {
+                    hiddenExamples.show(file.name); // a file of the same name as a hidden example is shown again
+                    await this.request({ op: "write", name: file.name, data: new Uint8Array(await file.arrayBuffer()) });
+                }
                 this.setStatus(`Added ${names} to the playground folder`);
             } catch (e) {
                 if (!e.stopped) this.setStatus(`Could not add the files: ${e.message}`);
@@ -553,8 +586,15 @@
             }
         }
 
+        // Remove a file; an example file is only hidden, as the examples need it.
         async removeFile(name, example) {
-            if (!example && !confirm(`Remove ${name} from the playground folder? This cannot be undone.`)) return;
+            if (example) {
+                hiddenExamples.hide(name);
+                this.renderFiles();
+                this.setStatus(`Hid the example file ${name}; the examples still use it`);
+                return;
+            }
+            if (!confirm(`Remove ${name} from the playground folder? This cannot be undone.`)) return;
             try {
                 await this.request({ op: "remove", name });
             } catch (e) {
@@ -563,7 +603,7 @@
         }
 
         async clearFiles() {
-            const question = "Remove all files from the playground folder, your uploads and the files your code wrote? This cannot be undone. The example files are put back.";
+            const question = "Remove all your files from the playground folder, your uploads and the files your code wrote? This cannot be undone. The example files stay.";
             if (!confirm(question)) return;
             try {
                 await this.request({ op: "clear" });
@@ -574,11 +614,11 @@
         }
 
         renderFiles() {
-            const items = (this.listing ?? []).map((file) => {
+            const items = visible(this.listing ?? []).map((file) => {
                 const download = iconButton("ausaxs-playground__file-action ausaxs-playground__download", `Download ${file.name}`, () => this.download(file.name));
                 download.title = `Save ${file.name} to your computer`;
-                const remove = iconButton("ausaxs-playground__file-action ausaxs-playground__remove", `Remove ${file.name}`, () => this.removeFile(file.name, file.example));
-                remove.title = `Remove ${file.name} from the playground folder`;
+                const remove = iconButton("ausaxs-playground__file-action ausaxs-playground__remove", `${file.example ? "Hide" : "Remove"} ${file.name}`, () => this.removeFile(file.name, file.example));
+                remove.title = file.example ? `Hide the example file ${file.name} from this list. The examples still use it.` : `Remove ${file.name} from the playground folder`;
                 return element("li", { className: "ausaxs-playground__file" },
                     element("code", { textContent: file.name }),
                     element("span", { className: "ausaxs-playground__file-meta", textContent: file.example ? `${formatSize(file.size)} · example` : formatSize(file.size) }),
@@ -589,16 +629,22 @@
                 : this.persistent
                     ? "Files in the playground folder, kept in this browser until you remove them. Your code opens them by name."
                     : "Files in the playground folder. This browser does not let the page keep them, so they are gone when you close it. Your code opens them by name.";
+            const hidden = (this.listing ?? []).filter((f) => f.example && hiddenExamples.has(f.name)).length;
+            let show = "";
+            if (hidden) {
+                show = button("ausaxs-playground__show-examples", `Show the example files (${hidden} hidden)`, "List the example files again");
+                show.addEventListener("click", () => { hiddenExamples.showAll(); this.renderFiles(); });
+            }
             this.files.replaceChildren(
-                element("p", { className: "ausaxs-playground__files-note", textContent: note }),
+                element("p", { className: "ausaxs-playground__files-note" }, note, show ? " " : "", show),
                 element("ul", { className: "ausaxs-playground__file-list" }, ...items));
         }
     }
 
-    // Fit online (online/fit.md): a form for a fit of a structure to a dataset, or the profile of a structure without
-    // one, for those who would rather not write code. It writes the Python code of the fit, which runs like a notebook
-    // cell, in a fresh namespace, in the same playground folder; "Open in notebook" hands that code to the notebook,
-    // through localStorage (IMPORT), which the notebook reads and removes when it opens.
+    // Fit online (playground/fit.md): a form for a fit of a structure to a dataset, or the profile of a structure
+    // without one, for those who would rather not write code. It writes the Python code of the fit, which runs like a
+    // notebook cell, in a fresh namespace, in the same playground folder; "Open in notebook" hands that code to the
+    // notebook, through localStorage (IMPORT), which the notebook reads and removes when it opens.
     const IMPORT = "ausaxs-playground-import";
     const FORM = "ausaxs-fit-form"; // the choices of the form, kept for next time
     const RESULT = "@@AUSAXS-RESULT@@ ";
@@ -632,8 +678,13 @@
         if (unit) histogram.push(`unit=${py(unit)}`);
         if (histogram.length) settings.push(`ausaxs.settings.histogram(${histogram.join(", ")})`);
 
+        const out = `${stem(structure)}_${data ? "fit" : "profile"}.dat`;
         const setup = [
-            "# Fit online: the settings of the fit",
+            "# Fit online: the files, and the settings of the fit",
+            `structure = ${py(structure)}`,
+            ...(data ? [`data = ${py(data)}`] : []),
+            `output = ${py(out)}  # the ${data ? "fitted curve" : "profile"} is written to this file`,
+            "",
             "import numpy as np",
             "import pyausaxs as ausaxs",
             "import matplotlib.pyplot as plt",
@@ -642,26 +693,25 @@
         ].join("\n").trimEnd();
         const molecule = [
             "# The structure, with a hydration shell around it",
-            `mol = ausaxs.create_molecule(${py(structure)})`,
+            "mol = ausaxs.create_molecule(structure)",
             "mol.hydrate()",
             "print(f\"Radius of gyration: {mol.Rg():.2f} Å\")",
         ].join("\n");
-        const out = `${stem(structure)}_${data ? "fit" : "profile"}.dat`;
         const result = data ? [
             "# The fit, its parameters, and the fitted curve as a file",
-            `fit = mol.fit(${py(data)})`,
+            "fit = mol.fit(data)",
             "print(f\"Reduced chi-square: {fit.chi2r():.3f}\")",
             "for name, (value, lower, upper) in fit.fit_parameters().items():",
             "    print(f\"  {name} = {value:.4g}  {lower:+.2g} / {upper:+.2g}\")",
             "",
             "q, I, Ierr = fit.data_curve()",
-            `np.savetxt(${py(out)}, np.column_stack([q, I, Ierr, fit.fitted_curve()]), header="q I Ierr I_fit")`,
+            "np.savetxt(output, np.column_stack([q, I, Ierr, fit.fitted_curve()]), header=\"q I Ierr I_fit\")",
             "fit.plot()",
             "plt.show()",
         ] : [
             "# The SAXS profile, as a file and a plot",
             "q, I = mol.debye()",
-            `np.savetxt(${py(out)}, np.column_stack([q, I]), header="q I")`,
+            "np.savetxt(output, np.column_stack([q, I]), header=\"q I\")",
             "plt.semilogy(q, I)",
             "plt.xlabel(\"q [Å⁻¹]\")",
             "plt.ylabel(\"I(q)\")",
@@ -822,7 +872,8 @@
 
         // The structures and the datasets of the playground folder, in the two lists.
         renderFiles() {
-            const names = this.listing ? this.listing.map((f) => f.name) : [...EXAMPLES.structures, ...EXAMPLES.data];
+            const files = this.listing ?? [...EXAMPLES.structures, ...EXAMPLES.data].map((name) => ({ name, example: true }));
+            const names = visible(files).map((f) => f.name);
             const structures = names.filter((n) => STRUCTURE.test(n));
             const data = names.filter((n) => !STRUCTURE.test(n) && !OUTPUT.test(n));
             const fill = (select, list, wanted, none) => {
@@ -866,6 +917,7 @@
             this.setStatus(`Copying ${files.map((f) => f.name).join(", ")} into the playground folder…`);
             try {
                 for (const file of files) {
+                    hiddenExamples.show(file.name);
                     await this.request({ op: "write", name: file.name, data: new Uint8Array(await file.arrayBuffer()) });
                     const as = target ?? (STRUCTURE.test(file.name) ? "structure" : "data");
                     this.wanted[as] = file.name;

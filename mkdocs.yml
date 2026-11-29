@@ -69,9 +69,9 @@ nav:
       - Crystals and nanoparticles: applications/crystals.md
       - Powder diffraction: applications/powder-diffraction.md
   - Tutorials: tutorials.md
-  - Online:
-      - Fit online: online/fit.md
-      - Python notebook: online/notebook.md
+  - Playground:
+      - Fit online: playground/fit.md
+      - Python notebook: playground/notebook.md
   - pyAUSAXS:
       - Overview: pyausaxs/index.md
       - First steps: pyausaxs/first-steps.md

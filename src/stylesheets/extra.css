@@ -1242,7 +1242,7 @@
   color: var(--ausaxs-red);
 }
 
-/* AUSAXS online (online/*.md, playground.js): the notebook, a toolbar, the files of the playground folder and the cells,
+/* The AUSAXS playground (playground/*.md, playground.js): the notebook, a toolbar, the files of the playground folder and the cells,
    and Fit online, a form with its results. They reuse the Run button and the output styles of the examples. */
 .md-typeset .ausaxs-local {
   display: flex;
@@ -1600,6 +1600,21 @@
   color: var(--md-default-fg-color--light);
 }
 
+/* "Show the example files", after the note when some are hidden: a link in look */
+.md-typeset .ausaxs-playground__show-examples {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--md-typeset-a-color);
+  cursor: pointer;
+}
+
+.md-typeset .ausaxs-playground__show-examples:hover,
+.md-typeset .ausaxs-playground__show-examples:focus-visible {
+  text-decoration: underline;
+}
+
 .md-typeset ul.ausaxs-playground__file-list {
   display: flex;
   flex-wrap: wrap;
@@ -1636,7 +1651,7 @@
   background-color: var(--ausaxs-gold-soft);
 }
 
-/* The switch between the two pages of AUSAXS online, as two tabs */
+/* The switch between the two pages of the AUSAXS playground, as two tabs */
 .md-typeset .ausaxs-modes {
   display: flex;
   flex-wrap: wrap;
