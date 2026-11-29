@@ -11,9 +11,7 @@ This website has no cookies, no analytics and no advertising, and nobody behind 
 
 ## Who serves the site
 
-The site is hosted by **GitHub Pages**. Like any web server, GitHub receives the IP address of your browser with every request, and may log it for security; see the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). The fonts, scripts and styles of the site are served by GitHub Pages too, not by Google Fonts or a content delivery network.
-
-The header shows the latest release of AUSAXS and its stars on GitHub, which your browser asks GitHub for (`api.github.com`) once per visit.
+The site is hosted by **GitHub Pages**. Like any web server, GitHub receives the IP address of your browser with every request, and may log it for security; see the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). The header shows the latest release of AUSAXS and its stars on GitHub, which your browser asks GitHub for (`api.github.com`) once per visit.
 
 ## The playground and the Run buttons
 
@@ -24,7 +22,7 @@ To run, your browser downloads Python and its packages, about 25 MB, from two ot
 - **jsDelivr** (`cdn.jsdelivr.net`): Pyodide, numpy, matplotlib, and the code completion of the notebook;
 - **PyPI** (`pypi.org` and `files.pythonhosted.org`): pyAUSAXS.
 
-This happens only when you start Python, by pressing **Run**, **Run all** or **Fit**; opening a page, and listing, adding or removing your files, contact neither. Your browser keeps the downloads, so later runs do not download them again; but each time Python starts, it asks PyPI whether a newer pyAUSAXS is out. These servers receive your IP address like any server does; see the privacy policies of [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net) and the [Python Software Foundation](https://policies.python.org/python.org/Privacy-Notice/).
+This happens _only_ when you start Python, by pressing **Run**, **Run all** or **Fit**. Your browser keeps the downloads, so later runs do not download them again; but each time Python starts, it asks PyPI whether a newer pyAUSAXS is out. These servers receive your IP address like any server does; see the privacy policies of [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net) and the [Python Software Foundation](https://policies.python.org/python.org/Privacy-Notice/).
 
 ## What the site keeps in your browser
 
@@ -34,8 +32,8 @@ Only what the site needs to work as you would expect, in your browser's storage 
 |---|---|---|
 | Python and its packages | Cache Storage | so they are downloaded only once |
 | The files of the playground folder: your uploads, and the files your code writes | IndexedDB | so they are still there when you come back |
-| The cells of the notebook | Local storage | the same |
-| The choices of [Online fitting](playground/fit.md), the display settings of the notebook, the example files you hid, and whether you closed the note that everything runs locally | Local storage | so the pages stay as you set them |
+| The cells of the notebook | Local storage | so your scripts are also there when you come back |
+| The choices of [Online fitting](playground/fit.md), the display settings of the notebook, and what default files and notices you removed there | Local storage | so the pages stay as you set them |
 | The colour scheme you chose, and the release and stars of AUSAXS from GitHub | Local and session storage | the same; set by the theme of the site, [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) |
 
 None of it is used to recognise you, and none of it leaves your computer.
@@ -50,4 +48,4 @@ None of it is used to recognise you, and none of it leaves your computer.
 
 ## Questions
 
-The [About](about.md) page says who develops AUSAXS. For questions about this page, open an issue on [GitHub](https://github.com/AUSAXS/AUSAXS/issues).
+To see who is behind the site, see the [About](about.md) page. For questions about this page, open an issue on [GitHub](https://github.com/AUSAXS/AUSAXS/issues).
