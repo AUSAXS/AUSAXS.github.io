@@ -33,7 +33,7 @@ Only what the site needs to work as you would expect, in your browser's storage 
 | Python and its packages | Cache Storage | so they are downloaded only once |
 | The files of the playground folder: your uploads, and the files your code writes | IndexedDB | so they are still there when you come back |
 | The cells of the notebook, and your saved script | Local storage | so your scripts are also there when you come back |
-| The choices of [Online fitting](playground/fit.md), the display settings of the notebook, and what default files and notices you removed there | Local storage | so the pages stay as you set them |
+| The choices of [Online fitting](playground/fit.md), the display settings of the notebook, which example files it lists, and the notices you closed there | Local storage | so the pages stay as you set them |
 | The colour scheme you chose, and the release and stars of AUSAXS from GitHub | Local and session storage | the same; set by the theme of the site, [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) |
 
 None of it is used to recognise you, and none of it leaves your computer.

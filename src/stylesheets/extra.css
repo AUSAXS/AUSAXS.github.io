@@ -1902,6 +1902,39 @@
   box-shadow: none;
 }
 
+/* the menu of the example files not listed, after Add files and in its look */
+.md-typeset .ausaxs-playground__select.ausaxs-playground__add-example {
+  padding: 0.2rem 0.6rem;
+  border: 1px dashed var(--ausaxs-code-border);
+  box-shadow: none;
+}
+
+.md-typeset .ausaxs-playground__select.ausaxs-playground__add-example:hover {
+  border-color: var(--ausaxs-gold-line);
+  box-shadow: none;
+}
+
+/* "Python is not running…": a row of the toolbar, below its buttons, closed with the close button of .ausaxs-local */
+.md-typeset .ausaxs-playground__hint {
+  position: relative;
+  flex: 1 0 100%;
+  margin: 0;
+  padding: 0.35rem 2rem 0.35rem 0.7rem;
+  color: var(--md-default-fg-color);
+  border: 1px solid var(--ausaxs-gold-line);
+  border-radius: 0.2rem;
+  background-color: var(--ausaxs-gold-soft);
+}
+
+.md-typeset .ausaxs-playground__hint[hidden] {
+  display: none;
+}
+
+.md-typeset .ausaxs-playground__hint .ausaxs-local__close {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
 /* the actions of a file are faint until it is hovered or focused, and always plain on touch screens */
 @media (hover: hover) {
   .md-typeset .ausaxs-playground__file .ausaxs-playground__file-action {

@@ -12,8 +12,9 @@
 // never leave the browser. Python starts only with a run, or Ctrl+Space for completions: the files are listed, added,
 // removed and downloaded without it. The cells are kept in localStorage; loading the first example starts the notebook
 // over, and "Clear all" in the file list removes the visitor's files. The example files cannot be removed, as the
-// examples need them (the worker puts them back whenever they are missing); removing one only hides it from the file
-// list of the notebook, until "Show the example files" (see hiddenExamples). Online fitting always offers them.
+// examples need them (the worker puts them back whenever they are missing). The file list of the notebook shows only
+// some of them, and removing one only hides it; a menu lists the others again (see exampleFiles). Online fitting always
+// offers them all.
 //
 // The examples are the ```python {.playground} blocks of the page, which are hidden. A block starts an example, named
 // by the comment on its first line, and the blocks ```python {.playground .continue} after it are its further cells.
@@ -132,29 +133,32 @@
     // The cells of a script, as one string to compare, ignoring blank space around each cell.
     const scriptKey = (cells) => cells.map((code) => code.trim()).join("\n\0");
 
-    // The example files the visitor hid, kept in localStorage (or for this page only, without it).
-    const HIDDEN = "ausaxs-playground-hidden";
-    const hiddenExamples = {
+    // The example files listed in the notebook's file list: at first only those of 2epe, which most examples use, so
+    // the others do not crowd it. The others are in the folder all the same, and the menu at the end of the list (see
+    // renderFiles) lists them again; loading an example lists those it names. Kept in localStorage (or for this page
+    // only, without it). The first version kept the hidden ones instead, under "ausaxs-playground-hidden", now removed.
+    const SHOWN = "ausaxs-playground-examples";
+    const DEFAULT_EXAMPLES = ["2epe.pdb", "2epe.dat"];
+    const exampleFiles = {
         names: (() => {
             try {
-                const names = JSON.parse(localStorage.getItem(HIDDEN));
-                return new Set(Array.isArray(names) ? names.filter((n) => typeof n === "string") : []);
+                localStorage.removeItem("ausaxs-playground-hidden");
+                const names = JSON.parse(localStorage.getItem(SHOWN));
+                return new Set(Array.isArray(names) ? names.filter((n) => typeof n === "string") : DEFAULT_EXAMPLES);
             } catch {
-                return new Set();
+                return new Set(DEFAULT_EXAMPLES);
             }
         })(),
-        has(name) { return this.names.has(name); },
-        hide(name) { this.names.add(name); this.save(); },
-        show(name) { if (this.names.delete(name)) this.save(); },
-        showAll() { this.names.clear(); this.save(); },
+        shown(name) { return this.names.has(name); },
+        show(name) { if (!this.names.has(name)) { this.names.add(name); this.save(); } },
+        hide(name) { if (this.names.delete(name)) this.save(); },
         save() {
             try {
-                if (this.names.size) localStorage.setItem(HIDDEN, JSON.stringify([...this.names]));
-                else localStorage.removeItem(HIDDEN);
+                localStorage.setItem(SHOWN, JSON.stringify([...this.names]));
             } catch { /* private window: for this page only */ }
         },
     };
-    const visible = (files) => files.filter((f) => !(f.example && hiddenExamples.has(f.name)));
+    const visible = (files) => files.filter((f) => !f.example || exampleFiles.shown(f.name));
 
     // The display settings of the notebook, for readability: the size of the code and its output, and its colours,
     // those of the site, high contrast, or without syntax colours. The stylesheet does the rest, from
@@ -292,10 +296,11 @@
     }
 
     // An editor in box: a plain text area at once, replaced by CodeMirror once it has loaded. Ctrl+Enter calls onRun,
-    // Shift+Enter onRunNext, and complete(context) gives the completions (a CodeMirror completion source). Returns
-    // {get, set, focus}.
+    // Shift+Enter onRunNext, and complete(context) gives the completions (a CodeMirror completion source). onChange is
+    // called on every change of the code, and onType on those the visitor types, in CodeMirror only, as the text area
+    // has no completion. Returns {get, set, focus}.
     let warned = false;
-    function createEditor(box, code, { onChange, onRun, onRunNext, complete }) {
+    function createEditor(box, code, { onChange, onType, onRun, onRunNext, complete }) {
         const area = element("textarea", { className: "ausaxs-cell__textarea", value: code, spellcheck: false });
         area.setAttribute("aria-label", "Python code");
         const fit = () => { area.rows = Math.min(30, Math.max(3, area.value.split("\n").length)); };
@@ -348,7 +353,11 @@
                         cm.indentUnit.of("    "),
                         editorTheme(cm),
                         cm.EditorView.contentAttributes.of({ "aria-label": "Python code" }),
-                        cm.EditorView.updateListener.of((update) => { if (update.docChanged) onChange(); }),
+                        cm.EditorView.updateListener.of((update) => {
+                            if (!update.docChanged) return;
+                            onChange();
+                            if (update.transactions.some((tr) => tr.isUserEvent("input") || tr.isUserEvent("delete"))) onType();
+                        }),
                     ],
                 }),
             });
@@ -383,6 +392,7 @@
             this.element.setAttribute("aria-label", "Code cell");
             this.editor = createEditor(box, code, {
                 onChange: () => notebook.save(),
+                onType: () => notebook.showHint(),
                 onRun: () => notebook.run(this),
                 onRunNext: () => notebook.run(this, true),
                 complete: (context) => notebook.complete(this, context),
@@ -431,9 +441,19 @@
             });
             this.toast = element("span", { className: "ausaxs-playground__toast", hidden: true });
             this.toast.setAttribute("role", "status");
+            // the hint that completion needs Python, a row of the toolbar, so it stays in view (see showHint)
+            const closeHint = element("button", { type: "button", className: "ausaxs-local__close", title: "Close" });
+            closeHint.setAttribute("aria-label", "Close");
+            closeHint.addEventListener("click", () => { this.hintClosed = true; this.hideHint(); });
+            this.hint = element("p", { className: "ausaxs-playground__hint", hidden: true },
+                "Python is not running. Run a cell or press ", element("kbd", { textContent: "Ctrl" }), "+", element("kbd", { textContent: "Space" }),
+                " to enable code completion.", closeHint);
+            this.hint.setAttribute("role", "status");
+            this.hintClosed = false;
             const bar = this.bar = element("div", { className: "ausaxs-playground__bar" },
                 this.runAllButton, this.select, this.status,
-                element("span", { className: "ausaxs-playground__end" }, saveButton, scriptButton, this.displayMenu(), this.toast));
+                element("span", { className: "ausaxs-playground__end" }, saveButton, scriptButton, this.displayMenu(), this.toast),
+                this.hint);
             this.updateButtons();
 
             // the input of Add files, in the file list
@@ -464,6 +484,14 @@
         }
 
         setStatus(text) { this.status.textContent = text; }
+
+        // While Python is not running, completion is off (see complete): typing in a cell says so, until Python starts,
+        // or the visitor closes the hint, for the rest of the page view.
+        showHint() {
+            if (!this.python.alive && !this.hintClosed) this.hint.hidden = false;
+        }
+
+        hideHint() { this.hint.hidden = true; }
 
         // A message below the buttons at the end of the toolbar, which fades after a while.
         showToast(text) {
@@ -624,6 +652,10 @@
             const kept = this.keep();
             this.setCells(cells);
             this.renderSelect(); // with the time of the saved script, showing what is loaded now
+            // list the example files the script names, so the files it opens are in view
+            const code = cells.join("\n");
+            for (const file of this.listing ?? []) if (file.example && code.includes(file.name)) exampleFiles.show(file.name);
+            this.renderFiles();
             if (kept) this.showToast(choice === "saved"
                 ? "Saved script loaded. The cells you had are now the saved script."
                 : "The cells you had are saved: find them under Load a script, as the saved script.");
@@ -644,6 +676,7 @@
             const offset = above.split("\n").length - 1;
             const line = context.state.doc.lineAt(context.pos);
             this.starting = starting;
+            if (starting) this.hideHint();
             const reply = await this.python.send({
                 op: "complete", code: above + context.state.doc.toString(),
                 line: offset + line.number, column: context.pos - line.from, page: this.page, chain: 0,
@@ -682,6 +715,7 @@
 
         enqueue(task) {
             const epoch = this.epoch;
+            this.hideHint(); // a run starts Python
             this.busy++;
             this.updateButtons();
             this.queue = this.queue
@@ -833,7 +867,7 @@
             this.setStatus(`Copying ${names} into the playground folder…`);
             try {
                 for (const file of files) {
-                    hiddenExamples.show(file.name); // a file of the same name as a hidden example is shown again
+                    exampleFiles.show(file.name); // a file of the same name as a hidden example is listed again
                     await this.request({ op: "write", name: file.name, data: new Uint8Array(await file.arrayBuffer()) });
                 }
                 this.setStatus(`Added ${names} to the playground folder`);
@@ -854,7 +888,7 @@
         // hidden, as the examples need it.
         async removeFile(name, example) {
             if (example) {
-                hiddenExamples.hide(name);
+                exampleFiles.hide(name);
                 this.renderFiles();
                 this.setStatus(`Hid the example file ${name}; the examples still use it`);
                 return;
@@ -896,11 +930,16 @@
                 : this.persistent
                     ? "Playground folder, kept in this browser. Your code opens the files by name."
                     : "Playground folder. This browser does not keep it, so the files are gone when you close the page. Your code opens them by name.";
-            const hidden = (this.listing ?? []).filter((f) => f.example && hiddenExamples.has(f.name)).length;
-            let show = "";
-            if (hidden) {
-                show = button("ausaxs-playground__link ausaxs-playground__show-examples", `Show the example files (${hidden} hidden)`, "List the example files again");
-                show.addEventListener("click", () => { hiddenExamples.showAll(); this.renderFiles(); });
+            // the example files not listed, in a menu after Add files; choosing one lists it
+            const hidden = (this.listing ?? []).filter((f) => f.example && !exampleFiles.shown(f.name));
+            let examples = "";
+            if (hidden.length) {
+                const menu = element("select", { className: "ausaxs-playground__select ausaxs-playground__add-example", title: "List another example file. They are all in the playground folder already." },
+                    element("option", { value: "", disabled: true, hidden: true, selected: true, textContent: "+ Example files" }), // the label, not in the list
+                    ...hidden.map((f) => element("option", { value: f.name, textContent: f.name })));
+                menu.setAttribute("aria-label", "List an example file");
+                menu.addEventListener("change", () => { exampleFiles.show(menu.value); this.renderFiles(); });
+                examples = element("li", { className: "ausaxs-playground__file-add" }, menu);
             }
             const add = button("ausaxs-playground__button ausaxs-playground__add-file", "Add files", "Copy files from your computer into the playground folder of this browser, or drop them anywhere on the page. Nothing is sent anywhere.");
             add.addEventListener("click", () => this.fileInput.click());
@@ -911,8 +950,8 @@
             }
             this.files.replaceChildren(
                 element("div", { className: "ausaxs-playground__files-head" },
-                    element("p", { className: "ausaxs-playground__files-note" }, note, show ? " " : "", show), clear),
-                element("ul", { className: "ausaxs-playground__file-list" }, ...items, element("li", { className: "ausaxs-playground__file-add" }, add)));
+                    element("p", { className: "ausaxs-playground__files-note" }, note), clear),
+                element("ul", { className: "ausaxs-playground__file-list" }, ...items, element("li", { className: "ausaxs-playground__file-add" }, add), examples));
         }
     }
 
@@ -1192,7 +1231,7 @@
             this.setStatus(`Copying ${files.map((f) => f.name).join(", ")} into the playground folder…`);
             try {
                 for (const file of files) {
-                    hiddenExamples.show(file.name);
+                    exampleFiles.show(file.name);
                     await this.request({ op: "write", name: file.name, data: new Uint8Array(await file.arrayBuffer()) });
                     const as = target ?? (STRUCTURE.test(file.name) ? "structure" : "data");
                     this.wanted[as] = file.name;
