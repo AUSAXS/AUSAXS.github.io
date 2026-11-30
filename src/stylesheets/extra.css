@@ -2162,6 +2162,25 @@
   color: var(--md-default-fg-color--light);
 }
 
+/* "Copy link to these settings", at the far end of the row */
+.md-typeset .ausaxs-fit__share {
+  margin-left: auto;
+  font-size: 0.7rem;
+}
+
+/* under a shared link: the files it names that are not in the playground folder */
+.md-typeset .ausaxs-fit__link-note {
+  margin: 0 0 0.9rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.75rem;
+  background-color: var(--ausaxs-gold-soft);
+  border-radius: 0.2rem;
+}
+
+.md-typeset .ausaxs-fit__link-note[hidden] {
+  display: none;
+}
+
 .md-typeset .ausaxs-fit__results {
   margin-top: 1rem;
   scroll-margin-top: 4.5rem;

@@ -27,6 +27,6 @@ Fit an atomic structure to a SAXS measurement, or calculate its SAXS profile, wi
   <p class="ausaxs-playground__fallback">Online fitting needs JavaScript to run AUSAXS in your browser.</p>
 </div>
 
-**Open in notebook** continues with the Python code of the fit in the [Python notebook](notebook.md), and **Download script** saves it to run on your own computer. The first fit downloads Python and AUSAXS, about 25 MB. The web version runs on a single thread and has no GPU support, so for large structures, use the [installed AUSAXS](../getting-started/installation.md).
+**Open in notebook** continues with the Python code of the fit in the [Python notebook](notebook.md), and **Download script** saves it to run on your own computer. **Copy link to these settings** gives a link that opens this page with the same choices, to send to a colleague. It names your files but cannot carry them, so whoever opens it uploads their own copies. The first fit downloads Python and AUSAXS, about 25 MB. The web version runs on a single thread and has no GPU support, so for large structures, use the [installed AUSAXS](../getting-started/installation.md).
 
 If you use the results in published work, please [cite AUSAXS](../documentation/citing.md).

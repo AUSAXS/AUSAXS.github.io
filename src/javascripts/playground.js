@@ -1064,6 +1064,43 @@
         set(choices) { try { localStorage.setItem(FORM, JSON.stringify(choices)); } catch { /* not kept */ } },
     };
 
+    // A link to the choices of the form, to share them (#structure=…&data=…&exv=fraser&fit=cw,cx&qmin=…). They go in
+    // the fragment of the URL, which the browser never sends to the server. The files cannot go with them, as they never
+    // leave the browser they were added in: the link names them, and whoever opens it uploads their own.
+    const FITTED = { cw: "fitHydration", cx: "fitExv", cr: "fitSolvent" };
+    const formLink = {
+        make(choices) {
+            const p = new URLSearchParams();
+            if (choices.structure) p.set("structure", choices.structure);
+            if (choices.data) p.set("data", choices.data);
+            p.set("exv", choices.exv);
+            p.set("fit", Object.keys(FITTED).filter((k) => choices[FITTED[k]]).join(","));
+            for (const key of ["qmin", "qmax", "unit"]) if (choices[key]) p.set(key, choices[key]);
+            return `${location.origin}${location.pathname}#${p}`;
+        },
+
+        // The choices of the link that opened the page, or null; the address bar then drops them, so that a reload
+        // keeps what the visitor changed since. What the link leaves out is the default.
+        take() {
+            const p = new URLSearchParams(location.hash.slice(1));
+            if (!p.has("exv") || !p.has("fit")) return null;
+            history.replaceState(history.state, "", location.pathname + location.search);
+            const get = (key, valid) => { const value = p.get(key) ?? ""; return valid(value) ? value : ""; };
+            const name = (value) => value !== "" && !/[/\\]/.test(value);
+            const number = (value) => value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0;
+            const fit = p.get("fit").split(",");
+            return {
+                structure: get("structure", (v) => name(v) && STRUCTURE.test(v)),
+                data: get("data", (v) => name(v) && !STRUCTURE.test(v) && !OUTPUT.test(v)),
+                exv: get("exv", (v) => ["simple", "fraser", "grid"].includes(v)) || "simple",
+                ...Object.fromEntries(Object.entries(FITTED).map(([k, choice]) => [choice, fit.includes(k)])),
+                qmin: get("qmin", number),
+                qmax: get("qmax", number),
+                unit: get("unit", (v) => ["A", "nm"].includes(v)),
+            };
+        },
+    };
+
     function saveBytes(name, data) {
         const url = data instanceof Blob || typeof data !== "string" ? URL.createObjectURL(new Blob([data])) : data;
         const link = element("a", { href: url, download: name });
@@ -1100,7 +1137,9 @@
             this.python = window.ausaxsPython;
             this.listing = null;
             this.running = false;
-            const saved = formStorage.get();
+            const linked = formLink.take();
+            const saved = linked ?? formStorage.get();
+            this.linked = linked && [linked.structure, linked.data].filter(Boolean); // the files the link names
 
             const field = (label, hint, ...controls) => element("div", { className: "ausaxs-fit__field" },
                 element("span", { className: "ausaxs-fit__label", textContent: label }),
@@ -1153,15 +1192,29 @@
             this.cancelButton.addEventListener("click", () => this.cancel());
             this.status = element("span", { className: "ausaxs-fit__status" });
             this.status.setAttribute("aria-live", "polite");
+            const share = button("ausaxs-playground__link ausaxs-fit__share", "Copy link to these settings",
+                "Copy a link that opens this page with the same settings. It names the files, but they stay on your computer: whoever opens it uploads their own.");
+            share.addEventListener("click", () => this.share());
+            this.linkNote = element("p", { className: "ausaxs-fit__link-note", hidden: true });
+            this.linkNote.setAttribute("aria-live", "polite");
 
             const form = element("form", { className: "ausaxs-fit__form" },
+                this.linkNote,
                 element("div", { className: "ausaxs-fit__inputs" },
                     field("Structure", "PDB, mmCIF or XYZ", this.structure, uploadFor("structure")),
                     field("Data", "Columns q, I and its error", this.data, uploadFor("data"))),
                 this.input, options,
-                element("div", { className: "ausaxs-fit__actions" }, this.fitButton, this.cancelButton, this.status));
+                element("div", { className: "ausaxs-fit__actions" }, this.fitButton, this.cancelButton, this.status, share));
             form.addEventListener("submit", (e) => { e.preventDefault(); this.run(); });
-            form.addEventListener("change", () => this.update());
+            // the files the visitor picks are the ones wanted, also when the lists cannot show them yet
+            form.addEventListener("change", (e) => {
+                if (e.target === this.structure || e.target === this.data) {
+                    this.wanted[e.target === this.structure ? "structure" : "data"] = e.target.value;
+                    this.linked = null;
+                    this.showLinkNote();
+                }
+                this.update();
+            });
 
             this.results = element("div", { className: "ausaxs-fit__results", hidden: true });
             root.replaceChildren(form, this.results);
@@ -1169,6 +1222,7 @@
 
             this.renderFiles();
             this.update();
+            this.showLinkNote();
             this.refreshFiles();
         }
 
@@ -1195,9 +1249,32 @@
             this.fitExv.box.disabled = choices.exv === "simple";
             this.fitExv.label.classList.toggle("ausaxs-fit__check--off", choices.exv === "simple");
             for (const c of [this.fitHydration, this.fitSolvent]) c.box.disabled = !choices.data;
-            if (choices.structure) this.wanted.structure = choices.structure;
-            this.wanted.data = choices.data;
-            formStorage.set(choices);
+            // the files wanted, not those the lists fell back to: before the folder is listed, they show only the
+            // examples, and a file of the visitor's would otherwise be forgotten at every reload
+            formStorage.set({ ...choices, ...this.wanted });
+        }
+
+        // Under a shared link, until the visitor picks other files: that the settings come from it, and which of the
+        // files it names are not in the playground folder, until they are uploaded.
+        showLinkNote() {
+            this.linkNote.hidden = !this.linked;
+            if (!this.linked) return;
+            const missing = this.listing ? this.linked.filter((name) => !this.listing.some((f) => f.name === name)) : [];
+            const names = missing.map((name) => element("code", { textContent: name }));
+            this.linkNote.replaceChildren(element("strong", { textContent: "These settings come from a shared link." }),
+                ...(missing.length ? [" It names ", ...(names.length > 1 ? [names[0], " and ", names[1]] : names),
+                    `, which ${missing.length > 1 ? "are" : "is"} not in the playground folder of this browser. `,
+                    "Files never travel in a link: upload your copy, or pick another file."] : []));
+        }
+
+        async share() {
+            const link = formLink.make(this.choices());
+            try {
+                await navigator.clipboard.writeText(link);
+                this.setStatus("Link copied. It carries the settings and the names of the files, not the files themselves.");
+            } catch {
+                window.prompt("Copy this link to share the settings. It names the files, but they stay on your computer.", link);
+            }
         }
 
         // The structures and the datasets of the playground folder, in the two lists: the visitor's files, then the
@@ -1229,6 +1306,7 @@
             this.listing = reply.files;
             this.renderFiles();
             this.update();
+            this.showLinkNote();
         }
 
         // List the files when the page opens, without starting Python.
@@ -1250,10 +1328,12 @@
                     exampleFiles.show(file.name);
                     await this.request({ op: "write", name: file.name, data: new Uint8Array(await file.arrayBuffer()) });
                     const as = target ?? (STRUCTURE.test(file.name) ? "structure" : "data");
+                    this.linked = this.linked?.filter((name) => name !== this.wanted[as]); // replaced by this file
                     this.wanted[as] = file.name;
                 }
                 this.renderFiles();
                 this.update();
+                this.showLinkNote();
                 this.setStatus(`Added ${files.map((f) => f.name).join(", ")}`);
             } catch (e) {
                 if (!e.stopped) this.setStatus(`Could not add the files: ${e.message}`);
