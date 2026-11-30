@@ -1914,25 +1914,45 @@
   box-shadow: none;
 }
 
-/* "Python is not running…": a row of the toolbar, below its buttons, closed with the close button of .ausaxs-local */
-.md-typeset .ausaxs-playground__hint {
+/* "Python is not running…": a popup below the line being edited, in the editor box of the cell, which fades (see
+   showHint); in the look of the toast of the toolbar */
+.md-typeset .ausaxs-cell__editor {
   position: relative;
-  flex: 1 0 100%;
+}
+
+.md-typeset .ausaxs-playground__hint {
+  position: absolute;
+  z-index: 3;
+  width: max-content;
+  max-width: min(32rem, 100%);
   margin: 0;
-  padding: 0.35rem 2rem 0.35rem 0.7rem;
-  color: var(--md-default-fg-color);
-  border: 1px solid var(--ausaxs-gold-line);
+  padding: 0.4rem 0.7rem;
+  font-size: 0.7rem;
+  color: var(--md-default-bg-color);
+  background-color: var(--md-default-fg-color);
   border-radius: 0.2rem;
-  background-color: var(--ausaxs-gold-soft);
+  box-shadow: var(--md-shadow-z2);
+  pointer-events: none;
+  animation: ausaxs-hint-in 150ms ease-out;
+  transition: opacity 500ms;
 }
 
-.md-typeset .ausaxs-playground__hint[hidden] {
-  display: none;
+.md-typeset .ausaxs-playground__hint kbd {
+  font-size: 0.85em;
 }
 
-.md-typeset .ausaxs-playground__hint .ausaxs-local__close {
-  top: 50%;
-  transform: translateY(-50%);
+.md-typeset .ausaxs-playground__hint--gone {
+  opacity: 0;
+}
+
+@keyframes ausaxs-hint-in {
+  from { opacity: 0; transform: translateY(-0.2rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .ausaxs-playground__hint {
+    animation: none;
+  }
 }
 
 /* the actions of a file are faint until it is hovered or focused, and always plain on touch screens */

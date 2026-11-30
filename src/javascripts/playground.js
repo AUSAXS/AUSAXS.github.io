@@ -297,8 +297,9 @@
 
     // An editor in box: a plain text area at once, replaced by CodeMirror once it has loaded. Ctrl+Enter calls onRun,
     // Shift+Enter onRunNext, and complete(context) gives the completions (a CodeMirror completion source). onChange is
-    // called on every change of the code, and onType on those the visitor types, in CodeMirror only, as the text area
-    // has no completion. Returns {get, set, focus}.
+    // called on every change of the code, and onType(cursor) on those the visitor types, in CodeMirror only, as the text
+    // area has no completion; cursor() gives the screen position of the cursor, {left, top, bottom}. Returns
+    // {get, set, focus}.
     let warned = false;
     function createEditor(box, code, { onChange, onType, onRun, onRunNext, complete }) {
         const area = element("textarea", { className: "ausaxs-cell__textarea", value: code, spellcheck: false });
@@ -356,7 +357,9 @@
                         cm.EditorView.updateListener.of((update) => {
                             if (!update.docChanged) return;
                             onChange();
-                            if (update.transactions.some((tr) => tr.isUserEvent("input") || tr.isUserEvent("delete"))) onType();
+                            if (update.transactions.some((tr) => tr.isUserEvent("input") || tr.isUserEvent("delete"))) {
+                                onType(() => view.coordsAtPos(view.state.selection.main.head));
+                            }
                         }),
                     ],
                 }),
@@ -392,7 +395,7 @@
             this.element.setAttribute("aria-label", "Code cell");
             this.editor = createEditor(box, code, {
                 onChange: () => notebook.save(),
-                onType: () => notebook.showHint(),
+                onType: (cursor) => notebook.showHint(box, cursor),
                 onRun: () => notebook.run(this),
                 onRunNext: () => notebook.run(this, true),
                 complete: (context) => notebook.complete(this, context),
@@ -441,19 +444,11 @@
             });
             this.toast = element("span", { className: "ausaxs-playground__toast", hidden: true });
             this.toast.setAttribute("role", "status");
-            // the hint that completion needs Python, a row of the toolbar, so it stays in view (see showHint)
-            const closeHint = element("button", { type: "button", className: "ausaxs-local__close", title: "Close" });
-            closeHint.setAttribute("aria-label", "Close");
-            closeHint.addEventListener("click", () => { this.hintClosed = true; this.hideHint(); });
-            this.hint = element("p", { className: "ausaxs-playground__hint", hidden: true },
-                "Python is not running. Run a cell or press ", element("kbd", { textContent: "Ctrl" }), "+", element("kbd", { textContent: "Space" }),
-                " to enable code completion.", closeHint);
-            this.hint.setAttribute("role", "status");
-            this.hintClosed = false;
+            this.hint = null;       // the popup that completion needs Python, while it shows (see showHint)
+            this.hinted = false;    // whether it showed, once a page view
             const bar = this.bar = element("div", { className: "ausaxs-playground__bar" },
                 this.runAllButton, this.select, this.status,
-                element("span", { className: "ausaxs-playground__end" }, saveButton, scriptButton, this.displayMenu(), this.toast),
-                this.hint);
+                element("span", { className: "ausaxs-playground__end" }, saveButton, scriptButton, this.displayMenu(), this.toast));
             this.updateButtons();
 
             // the input of Add files, in the file list
@@ -485,13 +480,34 @@
 
         setStatus(text) { this.status.textContent = text; }
 
-        // While Python is not running, completion is off (see complete): typing in a cell says so, until Python starts,
-        // or the visitor closes the hint, for the rest of the page view.
-        showHint() {
-            if (!this.python.alive && !this.hintClosed) this.hint.hidden = false;
+        // While Python is not running, completion is off (see complete). The first time the visitor types in a cell, a
+        // popup below the line they edit says so, in the editor box of the cell, which fades after a few seconds; once
+        // a page view, and not once Python runs.
+        showHint(box, cursor) {
+            if (this.hinted || this.python.alive) return;
+            const at = cursor();
+            if (!at) return;
+            this.hinted = true;
+            const hint = this.hint = element("p", { className: "ausaxs-playground__hint" },
+                "Python is not running. Run a cell or press ", element("kbd", { textContent: "Ctrl" }), "+", element("kbd", { textContent: "Space" }),
+                " to enable code completion.");
+            hint.setAttribute("role", "status");
+            box.append(hint);
+            const area = box.getBoundingClientRect();
+            hint.style.top = `${at.bottom - area.top + 4}px`;
+            hint.style.left = `${Math.max(0, Math.min(at.left - area.left - 12, area.width - hint.offsetWidth))}px`;
+            this.hintTimer = setTimeout(() => this.hideHint(), 5000);
         }
 
-        hideHint() { this.hint.hidden = true; }
+        // Fade the popup out, and then remove it.
+        hideHint() {
+            const hint = this.hint;
+            if (!hint) return;
+            this.hint = null;
+            clearTimeout(this.hintTimer);
+            hint.classList.add("ausaxs-playground__hint--gone");
+            setTimeout(() => hint.remove(), 600);
+        }
 
         // A message below the buttons at the end of the toolbar, which fades after a while.
         showToast(text) {
