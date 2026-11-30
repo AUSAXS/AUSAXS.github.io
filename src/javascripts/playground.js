@@ -9,11 +9,11 @@
 //
 // The working directory is the playground folder, whose files are kept in the IndexedDB of the site (see
 // folderOperation and playground-files.js), so the uploaded files and the files the code writes survive a reload. They
-// never leave the browser. Python starts only with a run: the files are listed, added, removed and downloaded without
-// it. The cells are kept in localStorage; loading the first example starts the notebook over, and "Clear all" in the
-// file list removes the visitor's files. The example files cannot be removed, as the examples need them (the worker
-// puts them back whenever they are missing); removing one only hides it from the file list of the notebook, until
-// "Show the example files" (see hiddenExamples). Online fitting always offers them.
+// never leave the browser. Python starts only with a run, or Ctrl+Space for completions: the files are listed, added,
+// removed and downloaded without it. The cells are kept in localStorage; loading the first example starts the notebook
+// over, and "Clear all" in the file list removes the visitor's files. The example files cannot be removed, as the
+// examples need them (the worker puts them back whenever they are missing); removing one only hides it from the file
+// list of the notebook, until "Show the example files" (see hiddenExamples). Online fitting always offers them.
 //
 // The examples are the ```python {.playground} blocks of the page, which are hidden. A block starts an example, named
 // by the comment on its first line, and the blocks ```python {.playground .continue} after it are its further cells.
@@ -49,16 +49,21 @@
     const STORAGE = "ausaxs-playground-notebook";
     const SAVED = "ausaxs-playground-saved"; // the saved script, one, as {cells, time}
 
-    // CodeMirror, loaded once. The import map has to be in place before the first module is imported; nothing else
-    // on the site imports modules into the page (the worker is a page of its own), so adding it now is in time.
+    // The import map of CodeMirror, added as this script runs, when the page is loaded. It has to be in place before
+    // the page imports its first module: many browsers ignore an import map added after that, and the page does import
+    // one, playground-files.js (see openStore), for instance when a fit runs. Added later, on the first editor, it came
+    // too late after a fit followed by a switch to the notebook (instant navigation keeps the page, so no reload), and
+    // the cells were plain text, without highlighting or completion. The map stays in the head across those switches.
+    if (!document.querySelector("script[data-ausaxs-importmap]")) {
+        const map = Object.fromEntries(Object.entries(PACKAGES).map(([name, path]) => [name, VENDOR + path]));
+        const script = Object.assign(document.createElement("script"), { type: "importmap", textContent: JSON.stringify({ imports: map }) });
+        script.dataset.ausaxsImportmap = "";
+        document.head.append(script);
+    }
+
+    // CodeMirror, loaded once, the first time a cell needs it.
     let codemirror = null;
     const loadCodeMirror = () => codemirror ??= (async () => {
-        if (!document.querySelector("script[data-ausaxs-importmap]")) {
-            const map = Object.fromEntries(Object.entries(PACKAGES).map(([name, path]) => [name, VENDOR + path]));
-            const script = Object.assign(document.createElement("script"), { type: "importmap", textContent: JSON.stringify({ imports: map }) });
-            script.dataset.ausaxsImportmap = "";
-            document.head.append(script);
-        }
         const names = ["@codemirror/state", "@codemirror/view", "@codemirror/language", "@codemirror/commands", "@codemirror/autocomplete", "@codemirror/lang-python", "@lezer/highlight"];
         const [state, view, language, commands, autocomplete, python, highlight] = await Promise.all(names.map((name) => import(name)));
         return { ...state, ...view, ...language, ...commands, ...autocomplete, ...python, ...highlight };
@@ -400,6 +405,7 @@
             this.queue = Promise.resolve(); // the runs, one after the other
             this.epoch = 0;                 // counts the Stops; a run queued before a Stop does not run
             this.busy = 0;                  // the runs queued or running
+            this.starting = false;          // whether Ctrl+Space is starting Python, for its completions
             this.namespace = -1;            // the generation of the worker whose namespace the cells continue
             this.counter = 0;               // the runs in that namespace
             this.listing = null;            // the files of the playground folder, as last listed (see folderOperation)
@@ -624,20 +630,25 @@
         }
 
         // Completion: jedi in the worker, with the live namespace of the notebook, or inferring from the code of this
-        // cell and the cells above it when they have not run. Only while Python runs and is idle: completion never
-        // starts Python (a download, the first time) and never waits behind a run.
+        // cell and the cells above it when they have not run. While typing, only while Python runs and is idle: typing
+        // never starts Python (a download, the first time) and never waits behind a run. Ctrl+Space does start Python,
+        // like a run, with its status in the toolbar (privacy.md says so).
         async complete(cell, context) {
             const word = context.matchBefore(/\w*/);
             const typed = word.from < word.to || context.matchBefore(/[.'"\/]/);
             if (!context.explicit && !typed) return null;
-            if (!this.python.alive || this.busy) return null;
+            if (this.busy || this.starting) return null;
+            const starting = !this.python.alive;
+            if (starting && !context.explicit) return null;
             const above = this.cells.slice(0, this.cells.indexOf(cell)).map((c) => `${c.code}\n`).join("");
             const offset = above.split("\n").length - 1;
             const line = context.state.doc.lineAt(context.pos);
+            this.starting = starting;
             const reply = await this.python.send({
                 op: "complete", code: above + context.state.doc.toString(),
                 line: offset + line.number, column: context.pos - line.from, page: this.page, chain: 0,
-            });
+            }, (r) => { if (starting && r.type === "status") this.setStatus(r.text); }).finally(() => { this.starting = false; });
+            if (starting) this.setStatus(reply.error ? (reply.stopped ? "Stopped" : "Python could not start") : "Python is ready");
             if (context.aborted || reply.error || !reply.completions?.length) return null;
             const TYPES = { module: "namespace", class: "class", function: "function", instance: "variable", statement: "variable", param: "variable", keyword: "keyword", property: "property", path: "text" };
             const options = reply.completions.map((c) => ({
