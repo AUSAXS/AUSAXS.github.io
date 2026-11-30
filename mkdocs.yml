@@ -64,6 +64,7 @@ nav:
       - How AUSAXS works: applications/how-it-works.md
       - SAXS: applications/saxs.md
       - SANS: applications/sans.md
+      - Implicit hydrogens in SANS: applications/sans-hydrogens.md
       - Rigid-body refinement: applications/rigid-body-refinement.md
       - EM map validation: applications/em.md
       - Crystals and nanoparticles: applications/crystals.md
