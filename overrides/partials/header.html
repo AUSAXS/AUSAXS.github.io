@@ -1,0 +1,81 @@
+{#- Material's header partial (mkdocs-material 9), with the logo replaced by the AUSAXS lockup: the mark and the
+    wordmark form one link to the home page, laid out as on the home page (see .ausaxs-lockup in extra.css), but with
+    a plain wordmark. The lockup shows at every width, after the menu button, so the site name is left out of the
+    title, which shows only the page title once the page is scrolled. -#}
+{% set class = "md-header" %}
+{% if "navigation.tabs.sticky" in features %}
+  {% set class = class ~ " md-header--shadow md-header--lifted" %}
+{% elif "navigation.tabs" not in features %}
+  {% set class = class ~ " md-header--shadow" %}
+{% endif %}
+<header class="{{ class }}" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="{{ lang.t('header') }}">
+    <label class="md-header__button md-icon" for="__drawer">
+      {% set icon = config.theme.icon.menu or "material/menu" %}
+      {% include ".icons/" ~ icon ~ ".svg" %}
+    </label>
+    <a href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" title="{{ config.site_name | e }}" class="md-header__button ausaxs-header-logo" aria-label="{{ config.site_name }}" data-md-component="logo">
+      {#- the geometry of assets/logo.svg -#}
+      <svg class="ausaxs-header-logo__mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 6 60 52" aria-hidden="true">
+        <defs>
+          <radialGradient id="ausaxs-header-sphere" cx="0.36" cy="0.32" r="0.75">
+            <stop offset="0" stop-color="#fff1b8"/>
+            <stop offset="0.45" stop-color="#e3b341"/>
+            <stop offset="1" stop-color="#8f620b"/>
+          </radialGradient>
+        </defs>
+        <line x1="2" y1="32" x2="10" y2="32" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.45"/>
+        <circle cx="19" cy="32" r="9.5" fill="url(#ausaxs-header-sphere)"/>
+        <path d="M33.55 19.79 A19 19 0 0 1 33.55 44.21" fill="none" stroke="#e3b341" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M40.45 14.00 A28 28 0 0 1 40.45 50.00" fill="none" stroke="#e3b341" stroke-width="3.6" stroke-linecap="round" opacity="0.68"/>
+        <path d="M47.34 8.22 A37 37 0 0 1 47.34 55.78" fill="none" stroke="#e3b341" stroke-width="3.0" stroke-linecap="round" opacity="0.4"/>
+      </svg>
+      <span class="ausaxs-header-logo__wordmark">AUSAXS</span>
+    </a>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic"></div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            {% if page.meta and page.meta.title %}
+              {{ page.meta.title }}
+            {% else %}
+              {{ page.title }}
+            {% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+    {% if config.theme.palette %}
+      {% if not config.theme.palette is mapping %}
+        {% include "partials/palette.html" %}
+      {% endif %}
+    {% endif %}
+    {% if not config.theme.palette is mapping %}
+      {% include "partials/javascripts/palette.html" %}
+    {% endif %}
+    {% if config.extra.alternate %}
+      {% include "partials/alternate.html" %}
+    {% endif %}
+    {% if "material/search" in config.plugins %}
+      {% set search = config.plugins["material/search"] | attr("config") %}
+      {% if search.enabled %}
+        <label class="md-header__button md-icon" for="__search">
+          {% set icon = config.theme.icon.search or "material/magnify" %}
+          {% include ".icons/" ~ icon ~ ".svg" %}
+        </label>
+        {% include "partials/search.html" %}
+      {% endif %}
+    {% endif %}
+    {% if config.repo_url %}
+      <div class="md-header__source">
+        {% include "partials/source.html" %}
+      </div>
+    {% endif %}
+  </nav>
+  {% if "navigation.tabs.sticky" in features %}
+    {% if "navigation.tabs" in features %}
+      {% include "partials/tabs.html" %}
+    {% endif %}
+  {% endif %}
+</header>

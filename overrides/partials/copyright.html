@@ -1,14 +1,13 @@
-{#- Material's copyright partial, with a citation line added under the license notice and the logos of the
-    agencies funding AUSAXS below it. The universities are credited on the About page. -#}
+{#- Material's copyright partial, with links to the Citing, About and privacy pages added under the license
+    notice, and the logos of the agencies funding AUSAXS below it. The universities are credited on the About page. -#}
 <div class="md-copyright">
   {% if config.copyright %}
     <div class="md-copyright__highlight">
       {{ config.copyright }}
     </div>
   {% endif %}
-  <div class="md-copyright__highlight">
-    If you use AUSAXS in your work, please <a href="{{ 'documentation/citing/' | url }}">cite it</a>:
-    K. Lytje and J. S. Pedersen, <em>J. Appl. Cryst.</em> 58, 1332–1346 (2025).
+  <div class="md-copyright__highlight ausaxs-footer-links">
+    <a href="{{ 'documentation/citing/' | url }}">Citing</a><span class="ausaxs-footer-links__dot" aria-hidden="true">·</span><a href="{{ 'about/' | url }}">About</a><span class="ausaxs-footer-links__dot" aria-hidden="true">·</span><a href="{{ 'privacy/' | url }}">Privacy</a>
   </div>
   <div class="ausaxs-sponsors ausaxs-sponsors--footer">
     <a class="ausaxs-sponsors__label" href="{{ 'about/#funding' | url }}">Funded by</a>

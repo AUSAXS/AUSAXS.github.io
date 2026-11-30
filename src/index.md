@@ -46,6 +46,9 @@ hide:
 
 If something goes wrong, see the [troubleshooting](getting-started/troubleshooting.md) page.
 
+> [!TIP]
+> **Not ready to install yet?** Try AUSAXS online in the [playground](playground/fit.md): fit a structure to your data, or run pyAUSAXS in a [Python notebook](playground/notebook.md), right in your browser.
+
 ## Tools
 
 <div class="grid cards" markdown>

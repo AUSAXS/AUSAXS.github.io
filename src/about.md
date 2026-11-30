@@ -13,14 +13,27 @@ Almost every structural use of small-angle scattering relies on a *forward model
 
 The established programs were built as end-user applications. Each couples the scattering calculation to its own solvent model and fitting procedure, and several are closed source. Developers who need the forward model as one part of a larger method, such as a refinement loop, a shape-modelling tool or a machine-learned structure predictor, therefore often had to write and validate their own.
 
-AUSAXS was written to fill that gap. It is an open-source library that works both as a stand-alone program and as the scattering engine inside other software: [SasView](https://www.sasview.org/) and [Shape2SAS](https://github.com/andreashlarsen/Shape2SAS) already use it to calculate Debye scattering. It started as a tool to [validate electron-microscopy maps](applications/em.md) against SAXS data, and has since grown to cover [SAXS](applications/saxs.md), [SANS](applications/sans.md), [rigid-body refinement](applications/rigid-body-refinement.md), [gradients](pyausaxs/gradients.md) for differentiable refinement, and the wide-angle scattering of [crystals and nanoparticles](applications/crystals.md). See [Why AUSAXS?](why-ausaxs.md) for the principles that shape it.
+AUSAXS was written to fill that gap. It is an open-source library that works both as a stand-alone program and as the scattering engine inside other software: [SasView](https://www.sasview.org/) and [Shape2SAS](https://github.com/andreashlarsen/Shape2SAS) already use it to calculate Debye scattering (see [where AUSAXS is used](used-by.md)). It started as a tool to [validate electron-microscopy maps](applications/em.md) against SAXS data, and has since grown to cover [SAXS](applications/saxs.md), [SANS](applications/sans.md), [rigid-body refinement](applications/rigid-body-refinement.md), [gradients](pyausaxs/gradients.md) for differentiable refinement, and the wide-angle scattering of [crystals and nanoparticles](applications/crystals.md). See [Why AUSAXS?](why-ausaxs.md) for the principles that shape it.
 
 ## Who is behind it
 
-AUSAXS is developed by **Kristian Lytje**, in collaboration with
-
-- **Jan Skov Pedersen**, Department of Chemistry and Interdisciplinary Nanoscience Center (iNANO), Aarhus University, Denmark, and
-- **Jochen S. Hub**, Theoretical Physics and Center for Biophysics, Saarland University, Germany.
+<div class="ausaxs-people">
+  <div class="ausaxs-people__person">
+    <strong>Kristian Lytje</strong>
+    <span class="ausaxs-people__role">Developer</span>
+    <span>Saarland University, Germany</span>
+  </div>
+  <div class="ausaxs-people__person">
+    <strong>Jan Skov Pedersen</strong>
+    <span class="ausaxs-people__role">Collaborator</span>
+    <span>Aarhus University, Denmark</span>
+  </div>
+  <div class="ausaxs-people__person">
+    <strong>Jochen S. Hub</strong>
+    <span class="ausaxs-people__role">Collaborator</span>
+    <span>Saarland University, Germany</span>
+  </div>
+</div>
 
 Bug reports, questions and contributions are welcome on [GitHub](https://github.com/AUSAXS/AUSAXS/issues). The scientific background is described in [our papers](documentation/citing.md).
 

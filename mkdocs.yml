@@ -59,6 +59,7 @@ nav:
           - Precompiled executables: getting-started/precompiled-binaries.md
           - Compiling from source: getting-started/compiling.md
       - Why AUSAXS?: why-ausaxs.md
+      - Where AUSAXS is used: used-by.md
   - Applications:
       - Overview: applications/index.md
       - How AUSAXS works: applications/how-it-works.md
@@ -69,6 +70,9 @@ nav:
       - Crystals and nanoparticles: applications/crystals.md
       - Powder diffraction: applications/powder-diffraction.md
   - Tutorials: tutorials.md
+  - Playground:
+      - Online fitting: playground/fit.md
+      - Python notebook: playground/notebook.md
   - pyAUSAXS:
       - Overview: pyausaxs/index.md
       - First steps: pyausaxs/first-steps.md
@@ -99,7 +103,6 @@ nav:
       - Developers:
           - Running the tests: documentation/developers/tests.md
       - Citing AUSAXS: documentation/citing.md
-  - About: about.md
 
 markdown_extensions:
   - admonition
@@ -136,6 +139,7 @@ extra:
 extra_javascript:
   - javascripts/katex.js
   - javascripts/run-python.js
+  - javascripts/playground.js
   - https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js
   - https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js
 
@@ -144,6 +148,7 @@ hooks:
   - hooks/edit_url.py
   - hooks/asset_version.py
   - hooks/sitemap_txt.py
+  - hooks/vendor_codemirror.py
 
 extra_css:
   - https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css
@@ -151,6 +156,14 @@ extra_css:
 
 plugins:
   - search
+  # Downloads the external fonts, stylesheets and scripts at build time and serves them from the site, so a visit sends
+  # nothing to Google Fonts or jsDelivr (see privacy.md). Its downloads are cached in .cache/.
+  - privacy
+
+# pages linked from elsewhere, such as the footer, rather than the navigation
+not_in_nav: |
+  /about.md
+  /privacy.md
 
 validation:
   omitted_files: warn
