@@ -1,0 +1,35 @@
+{#- Material's primary navigation (mkdocs-material 9), which on narrow screens is the drawer: it lists only the
+    top-level items of the current product, AUSAXS or pyAUSAXS (see hooks/products.py), under that product's name.
+    The header switcher leads to the other product. -#}
+{% import "partials/nav-item.html" as item with context %}
+{% set current = product | d("ausaxs") %}
+{% set here = (products | selectattr("key", "equalto", current) | first) %}
+{% set class = "md-nav md-nav--primary" %}
+{% if "navigation.tabs" in features %}
+  {% set class = class ~ " md-nav--lifted" %}
+{% endif %}
+{% if "toc.integrate" in features %}
+  {% set class = class ~ " md-nav--integrated" %}
+{% endif %}
+<nav class="{{ class }}" aria-label="{{ lang.t('nav') }}" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="{{ here.url | url }}" title="{{ here.name | e }}" class="md-nav__button md-logo" aria-label="{{ here.name }}">
+      {% include "partials/logo.html" %}
+    </a>
+    {{ here.name }}
+  </label>
+  {% if config.repo_url %}
+    <div class="md-nav__source">
+      {% include "partials/source.html" %}
+    </div>
+  {% endif %}
+  <ul class="md-nav__list" data-md-scrollfix>
+    {% for nav_item in nav.items %}
+      {#- the index runs over the whole nav, so the drawer's ids stay the same on every page -#}
+      {% set path = "__nav_" ~ loop.index %}
+      {% if nav_item.product == current %}
+        {{ item.render(nav_item, path, 1) }}
+      {% endif %}
+    {% endfor %}
+  </ul>
+</nav>

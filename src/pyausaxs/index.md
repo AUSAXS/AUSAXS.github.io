@@ -1,9 +1,38 @@
 ---
-title: "pyAUSAXS: SAXS and SANS calculations in Python - AUSAXS"
+title: "pyAUSAXS: SAXS and SANS calculations in Python"
 description: "pyAUSAXS is the Python package of AUSAXS: calculate SAXS and SANS profiles of atomic structures and fit them to data from Python, with NumPy arrays."
+hide:
+  - navigation
+  - toc
 ---
 
-# pyAUSAXS
+<div class="ausaxs-hero" markdown>
+
+<div class="ausaxs-lockup ausaxs-lockup--long">
+  <!-- Inline copy of assets/logo.svg, so extra.css can theme and animate it. -->
+  <svg class="ausaxs-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 6 60 52" aria-hidden="true">
+    <defs>
+      <radialGradient id="pyausaxs-sphere" cx="0.36" cy="0.32" r="0.75">
+        <stop offset="0" stop-color="#fff1b8"/>
+        <stop offset="0.45" stop-color="#e3b341"/>
+        <stop offset="1" stop-color="#8f620b"/>
+      </radialGradient>
+    </defs>
+    <line class="beam" x1="2" y1="32" x2="10" y2="32" stroke-width="2.6" stroke-linecap="round" opacity="0.45"/>
+    <circle class="particle" cx="19" cy="32" r="9.5" fill="url(#pyausaxs-sphere)"/>
+    <path class="wave wave-1" d="M33.55 19.79 A19 19 0 0 1 33.55 44.21" fill="none" stroke-width="4.2" stroke-linecap="round" opacity="1"/>
+    <path class="wave wave-2" d="M40.45 14.00 A28 28 0 0 1 40.45 50.00" fill="none" stroke-width="3.6" stroke-linecap="round" opacity="0.68"/>
+    <path class="wave wave-3" d="M47.34 8.22 A37 37 0 0 1 47.34 55.78" fill="none" stroke-width="3.0" stroke-linecap="round" opacity="0.4"/>
+  </svg>
+  <h1 class="ausaxs-wordmark">py<span class="au">AU</span>SAXS</h1>
+</div>
+
+<p class="ausaxs-tagline">The AUSAXS engine in Python: scattering profiles and fits, as NumPy arrays.</p>
+
+[First steps](first-steps.md){ .md-button .md-button--primary }
+[Try it in your browser](../playground/notebook.md){ .md-button }
+
+</div>
 
 pyAUSAXS is the Python interface to <span class="ausaxs-name"><span class="au">AU</span>SAXS</span>. It runs the same C++ engine as the command-line tools, and returns every result as a NumPy array. Read a structure, add a hydration shell, calculate its SAXS profile and fit it to data, all in a few lines of Python:
 

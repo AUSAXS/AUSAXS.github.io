@@ -1,0 +1,13 @@
+{#- Material's tabs partial (mkdocs-material 9), showing only the top-level items of the current product, AUSAXS or
+    pyAUSAXS (see hooks/products.py). -#}
+{% import "partials/tabs-item.html" as item with context %}
+{% set current = product | d("ausaxs") %}
+<nav class="md-tabs" aria-label="{{ lang.t('tabs') }}" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      {% for nav_item in nav.items if nav_item.product == current %}
+        {{ item.render(nav_item) }}
+      {% endfor %}
+    </ul>
+  </div>
+</nav>
