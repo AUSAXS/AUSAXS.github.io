@@ -63,29 +63,30 @@ I_mean = np.mean(profiles, axis=0)
 ```
 The average profile can then be [fitted to data](fitting.md) like that of a single structure, e.g. through `ausaxs.create_datafile` and `ausaxs.manual_fit`, or by comparing `I_mean` with the data yourself.
 
-To try the loop without a trajectory, the example below makes one up: in 20 frames, lysozyme swells and shrinks by up to 5% around its centre.
+MDAnalysis does not run in the browser, so the example below starts after it: 50 frames of a 12.5 ns simulation of lysozyme in water, 250 ps apart, already read into a numpy array, [2epe-md.npy](../assets/examples/2epe-md.npy). Its first frame, [2epe-md.pdb](../assets/examples/2epe-md.pdb), gives the atoms, as `frame0.pdb` does above. Each frame is drawn relative to the average profile, which shows how much the profile changes as the protein moves.
 ```python {.run}
 import time
 import numpy as np
 import pyausaxs as ausaxs
 
-mol = ausaxs.create_molecule("2epe.pdb")
-x, y, z, *_ = mol.atoms()
-coords = np.column_stack([x, y, z])
-centre = coords.mean(axis=0)
+frames = np.load("2epe-md.npy")             # (50 frames, 1001 atoms, 3), in Å
+mol = ausaxs.create_molecule("2epe-md.pdb")
 
 start = time.perf_counter()
 profiles = []
-for t in np.linspace(0, 2*np.pi, 20):
-    mol.set_coordinates(centre + (coords - centre)*(1 + 0.05*np.sin(t)))
+for coords in frames:
+    mol.set_coordinates(coords)
     mol.hydrate()
     q, I = mol.debye()
     profiles.append(I)
-print(f"{1000*(time.perf_counter() - start)/len(profiles):.0f} ms per frame")
-plot(q, {"swollen": profiles[5], "shrunk": profiles[15]}, reference=("average", np.mean(profiles, axis=0)))
-```
+print(f"{1000*(time.perf_counter() - start)/len(frames):.0f} ms per frame")
 
-The example uses [MDAnalysis](https://www.mdanalysis.org/), but any library that gives the coordinates as an array works. MDAnalysis uses Å, like AUSAXS; [MDTraj](https://www.mdtraj.org/) uses nm, so multiply its coordinates by 10.
+I_mean = np.mean(profiles, axis=0)
+plot(q, {f"{0.25*i:g} ns": profiles[i]/I_mean for i in (0, 16, 33, 49)}, logy=False, ylabel="I(q) / average")
+```
+The frames were taken with [MDTraj](https://www.mdtraj.org/) from the full trajectory, with the hydrogens left out; [the script](https://github.com/AUSAXS/AUSAXS.github.io/blob/main/scripts/build_md_example.py) shows how.
+
+The first example uses [MDAnalysis](https://www.mdanalysis.org/), but any library that gives the coordinates as an array works. MDAnalysis uses Å, like AUSAXS; [MDTraj](https://www.mdtraj.org/) uses nm, so multiply its coordinates by 10.
 
 ## Matching the atoms
 `set_coordinates` expects one row per atom of the molecule, in the order of `mol.atoms()`. That is the order of the structure file, except that AUSAXS leaves out:
