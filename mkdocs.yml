@@ -73,23 +73,6 @@ nav:
   - Playground:
       - Online fitting: playground/fit.md
       - Python notebook: playground/notebook.md
-  - pyAUSAXS:
-      - Overview: pyausaxs/index.md
-      - First steps: pyausaxs/first-steps.md
-      - Guides:
-          - SAXS profiles: pyausaxs/scattering-profiles.md
-          - Fitting data: pyausaxs/fitting.md
-          - MD trajectories: pyausaxs/trajectories.md
-          - Gradients: pyausaxs/gradients.md
-          - Geometric shapes: pyausaxs/shapes.md
-      - API reference:
-          - Overview: pyausaxs/reference/index.md
-          - Molecules: pyausaxs/reference/molecules.md
-          - Data and structure files: pyausaxs/reference/data.md
-          - Fitting: pyausaxs/reference/fitting.md
-          - Settings: pyausaxs/reference/settings.md
-          - Rigid-body refinement: pyausaxs/reference/rigidbody.md
-          - Utilities: pyausaxs/reference/utilities.md
   - Documentation:
       - Overview: documentation/index.md
       - Command-line tools:
@@ -103,6 +86,23 @@ nav:
       - Developers:
           - Running the tests: documentation/developers/tests.md
       - Citing AUSAXS: documentation/citing.md
+  # pyAUSAXS is its own product, with its own tabs and home page; see hooks/products.py
+  - Home: pyausaxs/index.md
+  - First steps: pyausaxs/first-steps.md
+  - Guides:
+      - SAXS profiles: pyausaxs/scattering-profiles.md
+      - Fitting data: pyausaxs/fitting.md
+      - MD trajectories: pyausaxs/trajectories.md
+      - Gradients: pyausaxs/gradients.md
+      - Geometric shapes: pyausaxs/shapes.md
+  - API reference:
+      - Overview: pyausaxs/reference/index.md
+      - Molecules: pyausaxs/reference/molecules.md
+      - Data and structure files: pyausaxs/reference/data.md
+      - Fitting: pyausaxs/reference/fitting.md
+      - Settings: pyausaxs/reference/settings.md
+      - Rigid-body refinement: pyausaxs/reference/rigidbody.md
+      - Utilities: pyausaxs/reference/utilities.md
 
 markdown_extensions:
   - admonition
@@ -138,6 +138,7 @@ extra:
 
 extra_javascript:
   - javascripts/katex.js
+  - javascripts/switcher.js
   - javascripts/run-python.js
   - javascripts/playground.js
   - https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js
@@ -149,6 +150,7 @@ hooks:
   - hooks/asset_version.py
   - hooks/sitemap_txt.py
   - hooks/vendor_codemirror.py
+  - hooks/products.py
 
 extra_css:
   - https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css
