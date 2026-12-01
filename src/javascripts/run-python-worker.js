@@ -40,7 +40,7 @@ const CACHE = `ausaxs-python ${PYODIDE}`; // a new Pyodide version starts a new 
 // the structure and data files the examples read, written to the working directory. The helper and the data are
 // fetched with the version of this script (see hooks/asset_version.py), so a new deploy is not mixed with old files.
 const versioned = (path) => Object.assign(new URL(path, import.meta.url), { search: new URL(import.meta.url).search });
-const FILES = ["2epe.pdb", "2epe.dat", "Ag_crystal.cif", "LAR1-2-full.pdb", "LAR1-2-full.dat", "2epe-md.pdb", "2epe-md.npy"]; // the same as EXAMPLES of playground-files.js
+const FILES = ["2epe.pdb", "2epe.dat", "Ag_crystal.cif", "LAR1-2-full.pdb", "LAR1-2-full.dat", "1LE1-md.pdb", "1LE1-md.npy"]; // the same as EXAMPLES of playground-files.js
 const DATA = "../assets/examples/";
 const HELPER = versioned("run_python.py");
 let fileStore = null; // promise of playground-files.js, imported the first time the playground needs it

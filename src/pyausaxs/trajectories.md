@@ -63,14 +63,14 @@ I_mean = np.mean(profiles, axis=0)
 ```
 The average profile can then be [fitted to data](fitting.md) like that of a single structure, e.g. through `ausaxs.create_datafile` and `ausaxs.manual_fit`, or by comparing `I_mean` with the data yourself.
 
-MDAnalysis does not run in the browser, so the example below starts after it: 50 frames of a 12.5 ns simulation of lysozyme in water, 250 ps apart, already read into a numpy array, [2epe-md.npy](../assets/examples/2epe-md.npy). Its first frame, [2epe-md.pdb](../assets/examples/2epe-md.pdb), gives the atoms, as `frame0.pdb` does above. Each frame is drawn relative to the average profile, which shows how much the profile changes as the protein moves.
+MDAnalysis does not run in the browser, so the example below starts after it, with the frames already read into a numpy array, [1LE1-md.npy](../assets/examples/1LE1-md.npy). They are 100 frames, 200 ps apart, of a simulation of the tryptophan zipper trpzip2 ([1LE1](https://www.rcsb.org/structure/1LE1)), a β-hairpin of 12 residues. A restraint on its end-to-end distance pulls the hairpin open after about 1.5 ns, and it stays open. The first frame, [1LE1-md.pdb](../assets/examples/1LE1-md.pdb), gives the atoms, as `frame0.pdb` does above. The average profile of the folded frames is then compared with that of the open ones:
 ```python {.run}
 import time
 import numpy as np
 import pyausaxs as ausaxs
 
-frames = np.load("2epe-md.npy")             # (50 frames, 1001 atoms, 3), in Å
-mol = ausaxs.create_molecule("2epe-md.pdb")
+frames = np.load("1LE1-md.npy")             # (100 frames, 115 atoms, 3), in Å
+mol = ausaxs.create_molecule("1LE1-md.pdb")
 
 start = time.perf_counter()
 profiles = []
@@ -79,11 +79,14 @@ for coords in frames:
     mol.hydrate()
     q, I = mol.debye()
     profiles.append(I)
-print(f"{1000*(time.perf_counter() - start)/len(frames):.0f} ms per frame")
+print(f"{1000*(time.perf_counter() - start)/len(frames):.1f} ms per frame")
 
-I_mean = np.mean(profiles, axis=0)
-plot(q, {f"{0.25*i:g} ns": profiles[i]/I_mean for i in (0, 16, 33, 49)}, logy=False, ylabel="I(q) / average")
+folded = np.mean(profiles[:8], axis=0)      # the first 1.5 ns
+unfolded = np.mean(profiles[15:], axis=0)   # from 3 ns on
+plot(q, {"folded": folded, "open": unfolded})
 ```
+The open hairpin scatters more at small q, since it binds more hydration water, and the minimum near 0.38 Å⁻¹ becomes shallower and moves to smaller q.
+
 The frames were taken with [MDTraj](https://www.mdtraj.org/) from the full trajectory, with the hydrogens left out; [the script](https://github.com/AUSAXS/AUSAXS.github.io/blob/main/scripts/build_md_example.py) shows how.
 
 The first example uses [MDAnalysis](https://www.mdanalysis.org/), but any library that gives the coordinates as an array works. MDAnalysis uses Å, like AUSAXS; [MDTraj](https://www.mdtraj.org/) uses nm, so multiply its coordinates by 10.
