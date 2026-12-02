@@ -1,5 +1,7 @@
 site/
 __pycache__/
+# downloads of the privacy plugin and of scripts/run_sans_hydrogens.py
+.cache/
 
 # fetched from the latest AUSAXS and pyAUSAXS releases by scripts/fetch_docs.py
 /src/documentation/*/
