@@ -1161,7 +1161,12 @@
                 this.input, options,
                 element("div", { className: "ausaxs-fit__actions" }, this.fitButton, this.cancelButton, this.status));
             form.addEventListener("submit", (e) => { e.preventDefault(); this.run(); });
-            form.addEventListener("change", () => this.update());
+            // the files the visitor picks are the ones wanted, also when the lists cannot show them yet
+            form.addEventListener("change", (e) => {
+                if (e.target === this.structure) this.wanted.structure = e.target.value;
+                if (e.target === this.data) this.wanted.data = e.target.value;
+                this.update();
+            });
 
             this.results = element("div", { className: "ausaxs-fit__results", hidden: true });
             root.replaceChildren(form, this.results);
@@ -1195,9 +1200,9 @@
             this.fitExv.box.disabled = choices.exv === "simple";
             this.fitExv.label.classList.toggle("ausaxs-fit__check--off", choices.exv === "simple");
             for (const c of [this.fitHydration, this.fitSolvent]) c.box.disabled = !choices.data;
-            if (choices.structure) this.wanted.structure = choices.structure;
-            this.wanted.data = choices.data;
-            formStorage.set(choices);
+            // the files wanted, not those the lists fell back to: before the folder is listed, they show only the
+            // examples, and a file of the visitor's would otherwise be forgotten at every reload
+            formStorage.set({ ...choices, ...this.wanted });
         }
 
         // The structures and the datasets of the playground folder, in the two lists: the visitor's files, then the
