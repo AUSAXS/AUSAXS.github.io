@@ -8,7 +8,7 @@
 // under the name of the file. The example files are not stored: the worker writes them into the folder when they are
 // missing, so they are always there for the examples; a file of the same name in the store takes their place.
 
-export const EXAMPLES = ["2epe.pdb", "2epe.dat", "Ag_crystal.cif", "LAR1-2-full.pdb", "LAR1-2-full.dat", "1LE1-md.pdb", "1LE1-md.npy"];
+export const EXAMPLES = ["2epe.pdb", "2epe.dat", "Ag_crystal.cif", "LAR1-2-full.pdb", "LAR1-2-full.dat"];
 export const DATABASE = "ausaxs-playground";
 
 let connection = null;
