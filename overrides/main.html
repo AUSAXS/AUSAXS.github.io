@@ -29,6 +29,12 @@
   <meta property="og:title" content="{{ title }}">
   <meta property="og:description" content="{{ description }}">
   {% if page.canonical_url %}<meta property="og:url" content="{{ page.canonical_url }}">{% endif %}
+  {#- The preview image of a shared link; scripts/og-image.html is its source. It needs an absolute URL. -#}
+  <meta property="og:image" content="{{ config.site_url }}assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The AUSAXS logo: a particle scattering waves, next to the AUSAXS wordmark.">
+  <meta name="twitter:card" content="summary_large_image">
   {#- Without this, Google names the site in its results after the github.io domain, i.e. "GitHub". It reads the name
       from the home page only. -#}
   {% if page.is_homepage %}
