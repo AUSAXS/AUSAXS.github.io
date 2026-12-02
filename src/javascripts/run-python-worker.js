@@ -37,10 +37,12 @@ const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 const WHEELS = "https://files.pythonhosted.org/"; // pyAUSAXS from PyPI; its index on pypi.org is not cached
 const CACHE = `ausaxs-python ${PYODIDE}`; // a new Pyodide version starts a new cache, and the old one is deleted
 
-// the structure and data files the examples read, written to the working directory. The helper and the data are
-// fetched with the version of this script (see hooks/asset_version.py), so a new deploy is not mixed with old files.
+// the structure and data files the examples read, written to the working directory; the playground folder only gets
+// EXAMPLES. The helper and the data are fetched with the version of this script (see hooks/asset_version.py), so a
+// new deploy is not mixed with old files.
 const versioned = (path) => Object.assign(new URL(path, import.meta.url), { search: new URL(import.meta.url).search });
-const FILES = ["2epe.pdb", "2epe.dat", "Ag_crystal.cif", "LAR1-2-full.pdb", "LAR1-2-full.dat"]; // the same as EXAMPLES of playground-files.js
+const EXAMPLES = ["2epe.pdb", "2epe.dat", "Ag_crystal.cif", "LAR1-2-full.pdb", "LAR1-2-full.dat"]; // the same as EXAMPLES of playground-files.js
+const FILES = [...EXAMPLES, "1LE1-md.pdb", "1LE1-md.npy"]; // also the trajectory of the MD trajectories page, kept out of the playground
 const DATA = "../assets/examples/";
 const HELPER = versioned("run_python.py");
 let fileStore = null; // promise of playground-files.js, imported the first time the playground needs it
@@ -146,7 +148,7 @@ function listFiles(pyodide, dir) {
     return pyodide.FS.readdir(dir)
         .map((name) => ({ name, stat: pyodide.FS.stat(`${dir}/${name}`) }))
         .filter(({ stat }) => pyodide.FS.isFile(stat.mode))
-        .map(({ name, stat }) => ({ name, size: stat.size, example: FILES.includes(name) }))
+        .map(({ name, stat }) => ({ name, size: stat.size, example: EXAMPLES.includes(name) }))
         .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -173,7 +175,7 @@ async function openFolder(python) {
         }
         python.folder = dir;
     }
-    for (const name of FILES) {
+    for (const name of EXAMPLES) {
         const path = `${python.folder}/${name}`;
         if (!FS.analyzePath(path).exists) {
             FS.writeFile(path, FS.readFile(`${home}/${name}`));
