@@ -29,4 +29,11 @@
   <meta property="og:title" content="{{ title }}">
   <meta property="og:description" content="{{ description }}">
   {% if page.canonical_url %}<meta property="og:url" content="{{ page.canonical_url }}">{% endif %}
+  {#- Without this, Google names the site in its results after the github.io domain, i.e. "GitHub". It reads the name
+      from the home page only. -#}
+  {% if page.is_homepage %}
+  <script type="application/ld+json">
+    {"@context": "https://schema.org", "@type": "WebSite", "name": "{{ config.site_name }}", "alternateName": ["AUSAXS documentation", "ausaxs.github.io"], "url": "{{ config.site_url }}"}
+  </script>
+  {% endif %}
 {% endblock %}
