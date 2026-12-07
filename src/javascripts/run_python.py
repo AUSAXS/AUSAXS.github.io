@@ -18,7 +18,7 @@ import sys
 import traceback
 import warnings
 
-from pyodide.code import eval_code_async
+from pyodide.code import eval_code_async, find_imports
 
 os.environ["MPLBACKEND"] = "Agg"  # figures are rendered to PNG, and animations to GIF, and shown below the block, so plt.show() is a no-op
 warnings.filterwarnings("ignore", "FigureCanvasAgg is non-interactive")
@@ -128,6 +128,29 @@ def _is_plot(value):
     return bool(items) and all(type(item).__module__.startswith("matplotlib.") for item in items)
 
 
+async def _install_shape2sas():
+    """Shape2SAS, for the shapes page. Its dependency fast-histogram has no Pyodide build, and is only used for
+    polydispersity, so Shape2SAS is installed without its dependencies, with scipy, and a placeholder for fast-histogram.
+    Drop the placeholder once a Shape2SAS release without fast-histogram is on PyPI."""
+    import micropip
+    import types
+    await micropip.install("scipy")
+    await micropip.install("shape2sas", deps=False)
+    sys.modules.setdefault("fast_histogram", types.SimpleNamespace(histogram1d=None))
+
+
+# Packages the examples import that are not part of Pyodide: installed the first time a block imports them, so that the
+# examples need no install code of their own.
+_EXTRAS = {"shape2sas": _install_shape2sas}
+_installed = set()
+
+
+async def _install_extras(code):
+    for name in sorted(set(find_imports(code)) & _EXTRAS.keys() - _installed):
+        await _EXTRAS[name]()
+        _installed.add(name)
+
+
 async def run(code, page, chain, fresh, setup, keep_settings=False, cwd=None):
     """Run one block in the namespace of chain `chain` of page `page`, which is new if `fresh`, as for a standalone
     block; a new namespace first runs the code `setup`, in the directory `cwd` (default HOME). A block that continues a
@@ -137,6 +160,7 @@ async def run(code, page, chain, fresh, setup, keep_settings=False, cwd=None):
     _reset_backend(settings=new or not keep_settings)
     error = result = None
     try:
+        await _install_extras(code)
         if fresh and setup:
             await eval_code_async(setup, namespace, filename=SETUP)
         result = await eval_code_async(code, namespace, filename=FILENAME)
