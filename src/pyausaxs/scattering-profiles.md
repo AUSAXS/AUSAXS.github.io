@@ -1,11 +1,6 @@
 ---
 title: Calculating SAXS profiles in Python - AUSAXS
 description: "Calculate SAXS profiles of proteins in Python with pyAUSAXS: hydration shell, excluded volume models, custom q values, distance histograms and Rg."
-background:
-  - ../applications/saxs.md
-  - ../applications/sans.md
-  - ../applications/crystals.md
-  - ../applications/powder-diffraction.md
 ---
 
 # Calculating SAXS profiles in Python

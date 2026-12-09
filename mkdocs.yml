@@ -29,7 +29,6 @@ theme:
     - navigation.instant
     - navigation.tracking
     - navigation.top
-    - navigation.footer
     - toc.follow
     - search.suggest
     - search.highlight
@@ -146,7 +145,7 @@ extra_javascript:
 hooks:
   - hooks/nowrap_code.py
   - hooks/edit_url.py
-  - hooks/companions.py
+  - hooks/topics.py
   - hooks/figure_width.py
   - hooks/asset_version.py
   - hooks/sitemap_txt.py

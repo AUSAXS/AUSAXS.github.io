@@ -28,6 +28,4 @@ ausaxs plot --folder output/em/SASDJG5/emd_24889
 ![The chi-square of the map falls steeply with the threshold level, reaching a broad minimum near 7.4 sigma; the fit at the minimum follows the measured SAXS data.](../assets/figures/em-validation.svg#only-light){ width="100%" }
 ![The chi-square of the map falls steeply with the threshold level, reaching a broad minimum near 7.4 sigma; the fit at the minimum follows the measured SAXS data.](../assets/figures/em-validation-dark.svg#only-dark){ width="100%" }
 
-For a worked example on the same data, see the [EM validation tutorial](https://sastutorials.org/SAXS_EM/SAXS_EM.html). Every option of `ausaxs em` is listed in its [documentation](../documentation/cli/em-validation.md).
-
-**In Python:** EM map validation is not yet available in pyAUSAXS. Use `ausaxs em`, or its [graphical interface](../documentation/cli/em-validation.md#graphical-user-interface).
+For a worked example on the same data, see the [EM validation tutorial](https://sastutorials.org/SAXS_EM/SAXS_EM.html).

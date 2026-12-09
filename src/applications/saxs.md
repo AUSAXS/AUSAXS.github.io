@@ -2,9 +2,6 @@
 title: SAXS profiles of biomolecules - AUSAXS
 description: Calculate SAXS profiles of proteins and biomolecules from atomic models with AUSAXS, with explicit hydration shell and excluded volume, and fit SAXS data.
 journey: apps
-hands_on:
-  - ../pyausaxs/scattering-profiles.md
-  - ../pyausaxs/fitting.md
 hide:
   - toc
 ---
@@ -26,8 +23,6 @@ Small-angle X-ray scattering measures the overall size and shape of molecules in
 For a deeper understanding of the physics, see e.g. [Lytje, Pedersen & Hub (2026)](https://doi.org/10.1088/1361-6633/aead1d). 
 
 ## Example
-Here we fit the structure of hen egg-white lysozyme, [2epe.pdb](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/2epe.pdb), to a SAXS measurement of it, [2epe.dat](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/2epe.dat), and plot the result:
-
 === "Command line"
 
     ```bash
@@ -50,6 +45,4 @@ Here we fit the structure of hen egg-white lysozyme, [2epe.pdb](https://raw.gith
 ![The fitted SAXS profile of lysozyme follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/saxs-fit.svg#only-light){ width="100%" }
 ![The fitted SAXS profile of lysozyme follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/saxs-fit-dark.svg#only-dark){ width="100%" }
 
-For a worked example on real data, see the [proteins tutorial](https://sastutorials.org/Proteins/Proteins.html). Every option of `ausaxs saxs` is listed in its [documentation](../documentation/cli/fit.md).
-
-The pyAUSAXS guides carry out this analysis in Python, step by step: the hydration shell, the choice of excluded volume model, and reading the fitted parameters.
+For a worked example on real data, see the [proteins tutorial](https://sastutorials.org/Proteins/Proteins.html).

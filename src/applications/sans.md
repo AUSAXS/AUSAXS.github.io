@@ -2,9 +2,6 @@
 title: SANS profiles of biomolecules - AUSAXS
 description: "Calculate SANS profiles of proteins from atomic models with AUSAXS: neutron scattering lengths, H2O/D2O solvent contrast and hydrogen exchange."
 journey: apps
-hands_on:
-  - ../pyausaxs/scattering-profiles.md#sans-profiles: SANS profiles
-  - ../pyausaxs/fitting.md
 hide:
   - toc
 ---
@@ -41,8 +38,6 @@ The profile has the same three parts as for [SAXS](saxs.md#what-goes-into-the-pr
 For a deeper understanding of the physics, see e.g. [Lytje, Pedersen & Hub (2026)](https://doi.org/10.1088/1361-6633/aead1d).
 
 ## Example
-Here we fit the structure of bovine serum albumin, [4f5s.pdb](https://www.sasbdb.org/media/pdb_file/SASDWB3_fit1_model1.pdb), to a SANS measurement of it in 100% D₂O, [SASDWB3.dat](https://www.sasbdb.org/data/SASDWB3/), keeping the explicit hydrogens of the structure, and plot the result:
-
 === "Command line"
 
     ```bash
@@ -52,7 +47,7 @@ Here we fit the structure of bovine serum albumin, [4f5s.pdb](https://www.sasbdb
 
 === "pyAUSAXS"
 
-    ```python
+    ```python {.run}
     import pyausaxs as ausaxs
     import matplotlib.pyplot as plt
     ausaxs.settings.set("radiation", "neutron")
@@ -66,7 +61,3 @@ Here we fit the structure of bovine serum albumin, [4f5s.pdb](https://www.sasbdb
 
 ![The fitted SANS profile of BSA in D₂O follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/sans-fit.svg#only-light){ width="100%" }
 ![The fitted SANS profile of BSA in D₂O follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/sans-fit-dark.svg#only-dark){ width="100%" }
-
-Every option of `ausaxs sans`, including the D₂O fraction of the solvent, is listed in its [documentation](../documentation/cli/sans.md).
-
-In Python, set up the radiation and the solvent as in the guide to SANS profiles; the fit then works as for SAXS data.

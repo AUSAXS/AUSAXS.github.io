@@ -2,8 +2,6 @@
 title: Debye scattering of crystals and nanoparticles - AUSAXS
 description: Calculate the Debye scattering of crystals, nanoparticles and other atomic structures with AUSAXS, from CIF, XYZ and PDB files or plain coordinate arrays.
 journey: apps
-hands_on:
-  - ../pyausaxs/scattering-profiles.md#the-plain-debye-sum: The plain Debye sum
 hide:
   - toc
 ---
@@ -42,6 +40,4 @@ Here we calculate the scattering of a small silver nanoparticle, [Ag_crystal.cif
 ![The scattering of the silver nanoparticle falls steeply at low q, followed by broad Bragg peaks that continue out to q = 10 inverse ångström.](../assets/figures/crystal-debye.svg#only-light){ width="100%" }
 ![The scattering of the silver nanoparticle falls steeply at low q, followed by broad Bragg peaks that continue out to q = 10 inverse ångström.](../assets/figures/crystal-debye-dark.svg#only-dark){ width="100%" }
 
-For a worked example in Python, see the [crystal scattering example](https://github.com/AUSAXS/pyAUSAXS/blob/master/examples/5_crystal_scattering.py). Every option of `ausaxs debye` is listed in its [documentation](../documentation/cli/debye.md).
-
-To do this for your own structures in Python, use the plain Debye sum of pyAUSAXS. It calculates the scattering of any set of atoms, from a file or from coordinate arrays.
+For a worked example in Python, see the [crystal scattering example](https://github.com/AUSAXS/pyAUSAXS/blob/master/examples/5_crystal_scattering.py).

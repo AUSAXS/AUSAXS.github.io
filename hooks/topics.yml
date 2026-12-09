@@ -1,0 +1,32 @@
+# The topic banner at the end of each application page (hooks/topics.py): the technique, with links to its pyAUSAXS
+# guide and its command-line docs. Paths are relative to src/, and may carry an anchor. A technique without a pyAUSAXS
+# guide shows it as not available yet.
+
+SAXS:
+  technique: applications/saxs.md
+  python: pyausaxs/scattering-profiles.md
+  cli: documentation/cli/fit.md
+
+SANS:
+  technique: applications/sans.md
+  python: pyausaxs/scattering-profiles.md#sans-profiles
+  cli: documentation/cli/sans.md
+
+Rigid-body refinement:
+  technique: applications/rigid-body-refinement.md
+  python: pyausaxs/reference/rigidbody.md
+  cli: documentation/cli/rigidbody.md
+
+EM map validation:
+  technique: applications/em.md
+  cli: documentation/cli/em-validation.md
+
+Crystals and nanoparticles:
+  technique: applications/crystals.md
+  python: pyausaxs/scattering-profiles.md#the-plain-debye-sum
+  cli: documentation/cli/debye.md
+
+Powder diffraction:
+  technique: applications/powder-diffraction.md
+  python: pyausaxs/scattering-profiles.md#the-plain-debye-sum
+  cli: documentation/cli/debye.md

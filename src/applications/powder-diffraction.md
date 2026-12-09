@@ -2,8 +2,6 @@
 title: Powder diffraction patterns of nanocrystals - AUSAXS
 description: Calculate X-ray powder diffraction patterns of nanocrystals and nanoparticles from their atomic structure with the Debye scattering equation in AUSAXS.
 journey: apps
-hands_on:
-  - ../pyausaxs/scattering-profiles.md#the-plain-debye-sum: The plain Debye sum
 hide:
   - toc
 ---
@@ -48,6 +46,4 @@ Here we calculate the powder pattern of a small silver nanoparticle, [Ag_crystal
 ![The powder pattern of the silver nanoparticle shows broad peaks, the strongest near 38 degrees with a shoulder near 44 degrees, followed by weaker peaks near 65, 78 and 114 degrees.](../assets/figures/powder-pattern.svg#only-light){ width="100%" }
 ![The powder pattern of the silver nanoparticle shows broad peaks, the strongest near 38 degrees with a shoulder near 44 degrees, followed by weaker peaks near 65, 78 and 114 degrees.](../assets/figures/powder-pattern-dark.svg#only-dark){ width="100%" }
 
-The peaks are broad because the particle is so small. Every option of `ausaxs debye` is listed in its [documentation](../documentation/cli/debye.md).
-
-To do this for your own structures in Python, use the plain Debye sum of pyAUSAXS. It calculates the scattering of any set of atoms, from a file or from coordinate arrays.
+The peaks are broad because the particle is so small.
