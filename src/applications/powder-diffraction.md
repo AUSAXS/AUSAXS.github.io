@@ -2,13 +2,17 @@
 title: Powder diffraction patterns of nanocrystals - AUSAXS
 description: Calculate X-ray powder diffraction patterns of nanocrystals and nanoparticles from their atomic structure with the Debye scattering equation in AUSAXS.
 journey: apps
+hands_on:
+  - ../pyausaxs/scattering-profiles.md#the-plain-debye-sum: The plain Debye sum
 hide:
   - toc
 ---
 
 # Powder diffraction
 
-<span class="ausaxs-name"><span class="au">AU</span>SAXS</span> calculates the powder diffraction pattern of a nanocrystal or nanoparticle directly from its atomic structure. A powder is a sample of randomly oriented crystallites, which is exactly what the [Debye equation](crystals.md) describes.
+Powder diffraction measures a sample of many randomly oriented crystallites, so the diffraction spots of a single crystal become rings, recorded as intensity against the scattering angle $2\theta$. It is the standard way to identify crystalline phases and to determine lattice parameters. In nanocrystals, the finite size of the particles broadens the peaks, and the pattern no longer follows from the lattice alone.
+
+A sample of randomly oriented particles is exactly what the [Debye equation](crystals.md) describes, so <span class="ausaxs-name"><span class="au">AU</span>SAXS</span> calculates the powder pattern of a nanocrystal or nanoparticle directly from its atomic structure.
 
 Since the pattern is calculated from the actual atoms of the particle, the broadening of the peaks from its finite size enters directly, as do its surface, defects and strain. For large crystallites with sharp peaks, Rietveld refinement is the better tool. The effects of the instrument, such as polarisation and instrumental broadening, are not included, and must be accounted for before comparing with a measured pattern.
 
@@ -46,4 +50,4 @@ Here we calculate the powder pattern of a small silver nanoparticle, [Ag_crystal
 
 The peaks are broad because the particle is so small. Every option of `ausaxs debye` is listed in its [documentation](../documentation/cli/debye.md).
 
-**In Python:** the pyAUSAXS guide to [the plain Debye sum](../pyausaxs/scattering-profiles.md#the-plain-debye-sum) shows how to calculate the scattering of any set of atoms, from a file or from coordinate arrays.
+**In Python:** to do this for your own structures, see [the plain Debye sum](../pyausaxs/scattering-profiles.md#the-plain-debye-sum) in the pyAUSAXS guide to SAXS profiles. It calculates the scattering of any set of atoms, from a file or from coordinate arrays.

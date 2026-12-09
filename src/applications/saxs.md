@@ -2,13 +2,18 @@
 title: SAXS profiles of biomolecules - AUSAXS
 description: Calculate SAXS profiles of proteins and biomolecules from atomic models with AUSAXS, with explicit hydration shell and excluded volume, and fit SAXS data.
 journey: apps
+hands_on:
+  - ../pyausaxs/scattering-profiles.md
+  - ../pyausaxs/fitting.md
 hide:
   - toc
 ---
 
 # Small-angle X-ray scattering (SAXS)
 
-<span class="ausaxs-name"><span class="au">AU</span>SAXS</span> calculates the SAXS profile of a protein or other biomolecule directly from its atomic model, and fits it to measured data.
+Small-angle X-ray scattering measures the overall size and shape of molecules in solution, in their own buffer and without crystallisation. The profile is averaged over every orientation of the molecules, so it holds only low-resolution information. It is, however, sensitive to exactly what an atomic model can get wrong: the oligomeric state, the arrangement of domains, and flexible regions. Comparing a model with the data means calculating the profile that the model would give, including the solvent around it.
+
+<span class="ausaxs-name"><span class="au">AU</span>SAXS</span> calculates this profile directly from the atomic model, and fits it to the measurement.
 
 ## What goes into the profile
 ![The solution scattering equals the scattering of the molecule in vacuum, plus that of its hydration shell, minus that of the excluded volume.](../assets/figures/saxs-decomposition.svg#only-light){ width="100%" }
@@ -47,4 +52,4 @@ Here we fit the structure of hen egg-white lysozyme, [2epe.pdb](https://raw.gith
 
 For a worked example on real data, see the [proteins tutorial](https://sastutorials.org/Proteins/Proteins.html). Every option of `ausaxs saxs` is listed in its [documentation](../documentation/cli/fit.md).
 
-**In Python:** the pyAUSAXS guides to [SAXS profiles](../pyausaxs/scattering-profiles.md) and [fitting data](../pyausaxs/fitting.md) show the practical details, such as the hydration shell and the excluded volume models.
+**In Python:** the pyAUSAXS guides to [SAXS profiles](../pyausaxs/scattering-profiles.md) and [fitting data](../pyausaxs/fitting.md) carry out this analysis step by step: the hydration shell, the choice of excluded volume model, and reading the fitted parameters.

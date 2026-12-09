@@ -1,11 +1,16 @@
 ---
 title: Calculating SAXS profiles in Python - AUSAXS
 description: "Calculate SAXS profiles of proteins in Python with pyAUSAXS: hydration shell, excluded volume models, custom q values, distance histograms and Rg."
+background:
+  - ../applications/saxs.md
+  - ../applications/sans.md
+  - ../applications/crystals.md
+  - ../applications/powder-diffraction.md
 ---
 
 # Calculating SAXS profiles in Python
 
-A molecule's SAXS profile is calculated from three parts: its atoms in vacuum, its hydration shell, and the excluded volume, the average solvent density throughout the modeled region, which is subtracted. The [SAXS application page](../applications/saxs.md) explains them; this page shows how to calculate them with pyAUSAXS.
+A molecule's SAXS profile is calculated from three parts: its atoms in vacuum, its hydration shell, and the excluded volume, the average solvent density throughout the modeled region, which is subtracted. The [SAXS application page](../applications/saxs.md) explains them; this page shows how to calculate them with pyAUSAXS. It also covers the plain Debye sum behind the [crystals and nanoparticles](../applications/crystals.md) and [powder diffraction](../applications/powder-diffraction.md) pages, and the switch to neutrons for [SANS](../applications/sans.md).
 
 ??? example "Plotting helper"
 

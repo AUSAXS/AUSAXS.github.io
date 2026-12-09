@@ -1018,6 +1018,31 @@
   }
 }
 
+/* ---------- Application ↔ pyAUSAXS guide links (hooks/companions.py), under the page title ---------- */
+
+.md-typeset .ausaxs-companion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.4rem;
+  margin: -0.4rem 0 1.4rem;
+  padding: 0.35rem 0 0.35rem 0.7rem;
+  border-left: 3px solid var(--ausaxs-gold-line);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.md-typeset .ausaxs-companion__label {
+  margin-right: 0.4rem;
+  color: var(--md-default-fg-color--light);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.md-typeset .ausaxs-companion__sep {
+  color: var(--md-default-fg-color--lighter);
+}
+
 /* One word of inline code, e.g. an argument like --threads, which must not break at its hyphens (hooks/nowrap_code.py). */
 .md-typeset .ausaxs-nowrap {
   white-space: nowrap;

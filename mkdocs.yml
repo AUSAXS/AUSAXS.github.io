@@ -146,6 +146,7 @@ extra_javascript:
 hooks:
   - hooks/nowrap_code.py
   - hooks/edit_url.py
+  - hooks/companions.py
   - hooks/asset_version.py
   - hooks/sitemap_txt.py
   - hooks/vendor_codemirror.py

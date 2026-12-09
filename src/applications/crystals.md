@@ -2,15 +2,17 @@
 title: Debye scattering of crystals and nanoparticles - AUSAXS
 description: Calculate the Debye scattering of crystals, nanoparticles and other atomic structures with AUSAXS, from CIF, XYZ and PDB files or plain coordinate arrays.
 journey: apps
+hands_on:
+  - ../pyausaxs/scattering-profiles.md#the-plain-debye-sum: The plain Debye sum
 hide:
   - toc
 ---
 
 # Crystals and nanoparticles
 
-<span class="ausaxs-name"><span class="au">AU</span>SAXS</span> calculates the scattering of crystals, nanoparticles and any other collection of atoms with the Debye equation, using the vacuum form factor of every atom.
+Nanoparticles, clusters and small crystallites are too small, or too disordered, to be described well as a perfect periodic lattice. Their scattering can instead be calculated atom by atom with the Debye equation, which describes a sample of randomly oriented particles. A crystal then gives no Bragg spots, since every reflection is spread over all orientations. Instead, each set of lattice planes with spacing $d$ shows up as a peak at $q = 2\pi/d$ in the profile, shaped by the size, surface and defects of the particle.
 
-The Debye equation describes a sample of randomly oriented particles. A crystal therefore gives no Bragg spots, since every reflection is spread over all orientations. Instead, each set of lattice planes with spacing $d$ shows up as a peak at $q = 2\pi/d$ in the profile.
+<span class="ausaxs-name"><span class="au">AU</span>SAXS</span> evaluates the Debye equation for crystals, nanoparticles and any other collection of atoms, using the vacuum form factor of every atom and no solvent.
 
 ## Example
 Here we calculate the scattering of a small silver nanoparticle, [Ag_crystal.cif](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/Ag_crystal.cif), out to wide angles:
@@ -42,4 +44,4 @@ Here we calculate the scattering of a small silver nanoparticle, [Ag_crystal.cif
 
 For a worked example in Python, see the [crystal scattering example](https://github.com/AUSAXS/pyAUSAXS/blob/master/examples/5_crystal_scattering.py). Every option of `ausaxs debye` is listed in its [documentation](../documentation/cli/debye.md).
 
-**In Python:** the pyAUSAXS guide to [the plain Debye sum](../pyausaxs/scattering-profiles.md#the-plain-debye-sum) shows how to calculate the scattering of any set of atoms, from a file or from coordinate arrays.
+**In Python:** to do this for your own structures, see [the plain Debye sum](../pyausaxs/scattering-profiles.md#the-plain-debye-sum) in the pyAUSAXS guide to SAXS profiles. It calculates the scattering of any set of atoms, from a file or from coordinate arrays.

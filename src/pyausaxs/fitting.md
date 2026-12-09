@@ -1,9 +1,13 @@
 ---
 title: Fitting SAXS data in Python - AUSAXS
 description: "Fit atomic structures to SAXS data in Python with pyAUSAXS: fitted parameters, chi-square, residuals, excluded volume models, and custom objectives."
+background:
+  - ../applications/saxs.md
 ---
 
 # Fitting SAXS data in Python
+
+A fit compares the calculated profile of a structure with a measurement, adjusting its scale, the background and the strength of the hydration shell until the two agree. The [SAXS application page](../applications/saxs.md) explains what goes into the profile; this page shows how to run the fit with pyAUSAXS and read its result.
 
 ??? example "Plotting helper"
 

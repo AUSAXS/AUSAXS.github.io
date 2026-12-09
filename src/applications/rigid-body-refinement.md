@@ -2,6 +2,8 @@
 title: Rigid-body refinement against SAXS data - AUSAXS
 description: Refine multi-domain proteins and symmetric complexes against SAXS data with AUSAXS by moving rigid bodies of an atomic model under constraints.
 journey: apps
+hands_on:
+  - ../pyausaxs/reference/rigidbody.md: Rigid-body refinement API
 hide:
   - toc
 ---
