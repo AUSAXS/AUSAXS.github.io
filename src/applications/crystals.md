@@ -44,4 +44,4 @@ Here we calculate the scattering of a small silver nanoparticle, [Ag_crystal.cif
 
 For a worked example in Python, see the [crystal scattering example](https://github.com/AUSAXS/pyAUSAXS/blob/master/examples/5_crystal_scattering.py). Every option of `ausaxs debye` is listed in its [documentation](../documentation/cli/debye.md).
 
-**In Python:** to do this for your own structures, see [the plain Debye sum](../pyausaxs/scattering-profiles.md#the-plain-debye-sum) in the pyAUSAXS guide to SAXS profiles. It calculates the scattering of any set of atoms, from a file or from coordinate arrays.
+To do this for your own structures in Python, use the plain Debye sum of pyAUSAXS. It calculates the scattering of any set of atoms, from a file or from coordinate arrays.

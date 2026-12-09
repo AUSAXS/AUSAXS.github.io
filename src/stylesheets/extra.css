@@ -1018,29 +1018,78 @@
   }
 }
 
-/* ---------- Application ↔ pyAUSAXS guide links (hooks/companions.py), under the page title ---------- */
+/* ---------- Application ↔ pyAUSAXS guide pairs (hooks/companions.py), at the end of the page ---------- */
 
-.md-typeset .ausaxs-companion {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 1.4rem;
-  margin: -0.4rem 0 1.4rem;
-  padding: 0.35rem 0 0.35rem 0.7rem;
-  border-left: 3px solid var(--ausaxs-gold-line);
-  font-size: 0.68rem;
-  line-height: 1.4;
+.md-typeset .ausaxs-pair {
+  margin: 2rem 0 1rem;
 }
 
-.md-typeset .ausaxs-companion__label {
-  margin-right: 0.4rem;
+.md-typeset .ausaxs-pair__label {
+  margin: 0 0 0.5rem;
   color: var(--md-default-fg-color--light);
+  font-size: 0.64rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-.md-typeset .ausaxs-companion__sep {
-  color: var(--md-default-fg-color--lighter);
+.md-typeset .ausaxs-pair__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.md-typeset .ausaxs-pair__link {
+  display: flex;
+  flex: 1 1 14rem;
+  max-width: 22rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--ausaxs-gold-line);
+  border-radius: 0.3rem;
+  background: var(--ausaxs-gold-soft);
+  color: var(--md-default-fg-color);
+  line-height: 1.3;
+  transition: border-color 125ms, background-color 125ms, transform 125ms;
+}
+
+.md-typeset .ausaxs-pair__link:hover,
+.md-typeset .ausaxs-pair__link:focus-visible {
+  border-color: var(--ausaxs-gold);
+  color: var(--md-default-fg-color);
+  transform: translateY(-1px);
+}
+
+.md-typeset .ausaxs-pair__kicker {
+  display: block;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.md-typeset .ausaxs-pair__title {
+  display: block;
+  font-weight: 600;
+}
+
+.md-typeset .ausaxs-pair__arrow {
+  color: var(--ausaxs-gold-text);
+  font-size: 1rem;
+  transition: transform 125ms;
+}
+
+.md-typeset .ausaxs-pair__link:hover .ausaxs-pair__arrow,
+.md-typeset .ausaxs-pair__link:focus-visible .ausaxs-pair__arrow {
+  transform: translateX(3px);
+}
+
+/* A <figure> shrinks to its content, so a full-width image inside it would only be as wide as the image's own
+   size. Let such a figure span the page instead. */
+.md-typeset figure:has(> img[width="100%"]) {
+  width: 100%;
 }
 
 /* One word of inline code, e.g. an argument like --threads, which must not break at its hyphens (hooks/nowrap_code.py). */

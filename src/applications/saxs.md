@@ -52,4 +52,4 @@ Here we fit the structure of hen egg-white lysozyme, [2epe.pdb](https://raw.gith
 
 For a worked example on real data, see the [proteins tutorial](https://sastutorials.org/Proteins/Proteins.html). Every option of `ausaxs saxs` is listed in its [documentation](../documentation/cli/fit.md).
 
-**In Python:** the pyAUSAXS guides to [SAXS profiles](../pyausaxs/scattering-profiles.md) and [fitting data](../pyausaxs/fitting.md) carry out this analysis step by step: the hydration shell, the choice of excluded volume model, and reading the fitted parameters.
+The pyAUSAXS guides carry out this analysis in Python, step by step: the hydration shell, the choice of excluded volume model, and reading the fitted parameters.

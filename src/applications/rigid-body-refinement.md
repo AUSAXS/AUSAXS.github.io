@@ -196,4 +196,4 @@ Before refinement, the two copies sit too far apart to fit the data; the refined
 
 For a walkthrough in the graphical interface, see the [rigid-body tutorial](https://sastutorials.org/RigidBody/RigidBodyGUI.html). Every option of `ausaxs rigidbody`, and every element of the configuration scripts, is listed in its [documentation](../documentation/cli/rigidbody.md).
 
-**In Python:** the pyAUSAXS reference for [rigid-body refinement](../pyausaxs/reference/rigidbody.md) shows how to run and follow a refinement from a script.
+The pyAUSAXS reference shows how to run and follow a refinement from a Python script.

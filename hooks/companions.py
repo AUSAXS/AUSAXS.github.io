@@ -1,4 +1,4 @@
-"""Link each application page and its pyAUSAXS guides to each other, in a strip under the page title.
+"""Link each application page and its pyAUSAXS guides to each other, as buttons at the end of the page.
 
 An application page explains an analysis; a pyAUSAXS guide shows how to do it in Python. The two are set up as a pair
 in their front matter, with links written like Markdown links, relative to the page:
@@ -11,21 +11,23 @@ in their front matter, with links written like Markdown links, relative to the p
       - ../applications/saxs.md
 
 A link is labelled with the nav title of its page, unless it is given as {link: label}, which links with an anchor
-need. The strip is styled by .ausaxs-companion in extra.css.
+need. The buttons are styled by .ausaxs-pair in extra.css.
 """
 
 import html
 import posixpath
-import re
 
 from mkdocs.exceptions import PluginError
 from mkdocs.utils import get_relative_url
 
-_KEYS = {"background": "Background", "hands_on": "In Python"}
-_H1 = re.compile(r"</h1>")
+# Front-matter key -> (heading of the button block, small text above each button's title).
+_KEYS = {
+    "hands_on": ("In Python", "pyAUSAXS guide"),
+    "background": ("Background", "Application"),
+}
 
 
-def _links(page, files, entries) -> list[str]:
+def _links(page, files, entries, kicker: str) -> list[str]:
     links = []
     for entry in entries:
         (target, label), = entry.items() if isinstance(entry, dict) else ((entry, None),)
@@ -35,17 +37,23 @@ def _links(page, files, entries) -> list[str]:
         if file is None or file.page is None:
             raise PluginError(f"{page.file.src_uri}: companion link {target!r} does not point to a page in the nav")
         url = get_relative_url(file.url, page.url) + (f"#{anchor}" if anchor else "")
-        links.append(f'<a href="{html.escape(url)}">{html.escape(label or file.page.title)}</a>')
+        links.append(
+            f'<a class="ausaxs-pair__link" href="{html.escape(url)}">'
+            f'<span><span class="ausaxs-pair__kicker">{kicker}</span>'
+            f'<span class="ausaxs-pair__title">{html.escape(label or file.page.title)}</span></span>'
+            f'<span class="ausaxs-pair__arrow" aria-hidden="true">&rarr;</span></a>'
+        )
     return links
 
 
 def on_page_content(content: str, page, files, **kwargs) -> str:
-    rows = []
-    for key, name in _KEYS.items():
+    blocks = []
+    for key, (name, kicker) in _KEYS.items():
         if entries := page.meta.get(key):
-            links = '<span class="ausaxs-companion__sep" aria-hidden="true"> · </span>'.join(_links(page, files, entries))
-            rows.append(f'<span class="ausaxs-companion__row"><span class="ausaxs-companion__label">{name}</span> {links}</span>')
-    if not rows:
-        return content
-    strip = f'<p class="ausaxs-companion">{"".join(rows)}</p>'
-    return _H1.sub(lambda m: m.group(0) + strip, content, count=1)
+            links = "".join(_links(page, files, entries, kicker))
+            blocks.append(
+                f'<nav class="ausaxs-pair" aria-label="{name}">'
+                f'<p class="ausaxs-pair__label">{name}</p>'
+                f'<div class="ausaxs-pair__links">{links}</div></nav>'
+            )
+    return content + "".join(blocks)
