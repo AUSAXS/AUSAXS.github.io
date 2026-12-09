@@ -1094,6 +1094,35 @@
   }
 }
 
+/* Figures side by side, each with its own caption, e.g. two animations; they wrap to one column on narrow screens. */
+.md-typeset .ausaxs-figure-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1rem 2rem;
+  margin: 1em 0;
+}
+
+.md-typeset .ausaxs-figure-row > figure {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 14rem;
+  max-width: 20rem;
+  margin: 0;
+}
+
+/* each image centred in the height of the row, so the captions line up at the bottom */
+.md-typeset .ausaxs-figure-row > figure > img {
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+}
+
+.md-typeset .ausaxs-figure-row > figure > figcaption {
+  margin-top: 0.6em;
+}
+
 /* A figure sized by the percentage width of its image (hooks/figure_width.py): the caption spans the figure. On
    phones the figure takes the full width. */
 .md-typeset .ausaxs-figure > figcaption {

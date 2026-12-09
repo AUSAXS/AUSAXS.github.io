@@ -44,7 +44,7 @@ const versioned = (path) => Object.assign(new URL(path, import.meta.url), { sear
 const EXAMPLES = ["2epe.pdb", "2epe.dat", "Ag_crystal.cif", "LAR1-2-full.pdb", "LAR1-2-full.dat"]; // the same as EXAMPLES of playground-files.js
 const FILES = [...EXAMPLES, "1LE1-md.pdb", "1LE1-md.npy"]; // also the trajectory of the MD trajectories page, kept out of the playground
 // large files, fetched only for a block whose code names them, so other pages do not download them
-const ON_DEMAND = ["4f5s.pdb", "SASDWB3.dat"]; // the SANS example
+const ON_DEMAND = ["4f5s.pdb", "SASDWB3.dat", "SASDJG5_single.pdb", "SASDJG5.dat"]; // the SANS and rigid-body examples
 const DATA = "../assets/examples/";
 const HELPER = versioned("run_python.py");
 let fileStore = null; // promise of playground-files.js, imported the first time the playground needs it
