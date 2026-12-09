@@ -1086,10 +1086,16 @@
   transform: translateX(3px);
 }
 
-/* A <figure> shrinks to its content, so a full-width image inside it would only be as wide as the image's own
-   size. Let such a figure span the page instead. */
-.md-typeset figure:has(> img[width="100%"]) {
-  width: 100%;
+/* A figure sized by the percentage width of its image (hooks/figure_width.py): the caption spans the figure. On
+   phones the figure takes the full width. */
+.md-typeset .ausaxs-figure > figcaption {
+  max-width: none;
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .ausaxs-figure {
+    width: 100% !important;
+  }
 }
 
 /* One word of inline code, e.g. an argument like --threads, which must not break at its hyphens (hooks/nowrap_code.py). */

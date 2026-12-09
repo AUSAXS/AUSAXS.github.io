@@ -17,11 +17,11 @@ hide:
 Small-angle neutron scattering probes the same low-resolution structure as [SAXS](saxs.md), but neutrons scatter from the nuclei instead of the electrons. The two techniques are complementary, each strong where the other is weak:
 
 - **Contrast variation.** Hydrogen and deuterium scatter neutrons very differently. Changing the D₂O fraction of the solvent, or deuterating selected components, therefore tunes how strongly each part of a sample stands out, and can make some parts invisible to highlight others. With X-rays, this is very difficult.
-- **Signal.** Neutron sources are orders of magnitude weaker than synchrotron X-ray sources, and the hydrogens of the sample and the buffer add a large, flat background of incoherent scattering, especially in H₂O. SANS data are therefore noisier than SAXS data, most of all at wider angles, where the scattering of the molecule itself is weakest.
-- **Wider angles.** X-rays barely see hydrogens, so a SAXS calculation can merge them into the atoms that carry them. Neutrons see them as clearly as carbon, so a SANS calculation needs where each hydrogen sits, and which of them have exchanged with the deuterium of the solvent. At small angles, only how the hydrogens are distributed over the molecule matters; at wider angles, their individual positions start to. Without them, the calculated profile is several percent off by q = 0.5 Å⁻¹.
+- **Signal.** Neutron sources are much weaker than synchrotrons, and hydrogen adds a large incoherent background. SANS data are therefore noisier than SAXS data, especially at wider angles.
+- **Wider angles.** Neutrons see hydrogens about as clearly as carbon. At wider angles, a SANS profile therefore depends on exactly where the hydrogens are, and which of them have exchanged with the solvent.
 
 <figure markdown="span">
-![Three panels of the same particles, each with a core and a surrounding shell. With the natural contrast of the solvent, both core and shell stand out. With the solvent matched to the shell, only the cores are visible; matched to the core, only the shells are.](../assets/figures/contrast-variation.svg){ width="100%" }
+![Three panels of the same particles, each with a core and a surrounding shell. With the natural contrast of the solvent, both core and shell stand out. With the solvent matched to the shell, only the cores are visible; matched to the core, only the shells are.](../assets/figures/contrast-variation.svg){ width="75%" }
 <figcaption>Contrast variation: matching the scattering of the solvent to one part of a particle makes that part invisible, leaving only the rest.</figcaption>
 </figure>
 
@@ -31,12 +31,12 @@ Small-angle neutron scattering probes the same low-resolution structure as [SAXS
 ![The solution scattering equals the scattering of the molecule in vacuum, plus that of its hydration shell, minus that of the excluded volume.](../assets/figures/saxs-decomposition.svg#only-light){ width="100%" }
 ![The solution scattering equals the scattering of the molecule in vacuum, plus that of its hydration shell, minus that of the excluded volume.](../assets/figures/saxs-decomposition-dark.svg#only-dark){ width="100%" }
 
-The profile is built from the same three parts as for [SAXS](saxs.md#what-goes-into-the-profile), but each of them scatters differently:
+The profile has the same three parts as for [SAXS](saxs.md#what-goes-into-the-profile), but they scatter differently:
 
-- **The atoms in vacuum.** Every nucleus scatters as a point, with a constant scattering length that depends on the isotope. Hydrogen scatters about half as strongly as carbon, and with the opposite sign; deuterium about as strongly as carbon, and with the same sign. Hydrogens therefore matter far more than in SAXS, and should be given explicitly in the structure whenever possible.
-- **The excluded volume.** As for X-rays, the scattering of the displaced solvent is subtracted. The D₂O fraction sets the scattering length density of the solvent, from slightly negative in pure H₂O to far above that of a protein in pure D₂O. The contrast of a protein therefore changes sign as D₂O is added, and vanishes near 40% D₂O. Close to this match point, the profile is a small difference of two large terms, which amplifies any error in either.
-- **The hydration shell.** A layer of water molecules is placed around the surface of the molecule, with the same H₂O/D₂O composition as the solvent.
-- **Hydrogen exchange.** Hydrogens bound to nitrogen, oxygen or sulphur exchange with the solvent and take on its isotope composition, while those bound to carbon do not. In D₂O, the exchangeable hydrogens of a protein therefore become mostly deuterium.
+- **The atoms in vacuum.** Every nucleus scatters as a point with a constant scattering length. Hydrogen scatters about half as strongly as carbon, with the opposite sign, so hydrogens should be modelled explicitly whenever possible.
+- **The excluded volume.** Its scattering is set by the D₂O fraction of the solvent. The contrast of a protein changes sign near 40% D₂O, where its signal nearly vanishes.
+- **The hydration shell.** As for SAXS, with the H₂O/D₂O composition of the solvent.
+- **Hydrogen exchange.** Hydrogens bound to N, O or S exchange with the solvent and take on its isotope composition.
 
 For a deeper understanding of the physics, see e.g. [Lytje, Pedersen & Hub (2026)](https://doi.org/10.1088/1361-6633/aead1d).
 
@@ -69,4 +69,4 @@ Here we fit the structure of bovine serum albumin, [4f5s.pdb](https://www.sasbdb
 
 Every option of `ausaxs sans`, including the D₂O fraction of the solvent, is listed in its [documentation](../documentation/cli/sans.md).
 
-In Python, the radiation and the solvent are set up as in the pyAUSAXS guide to SANS profiles; the fit itself then works as for SAXS data.
+In Python, set up the radiation and the solvent as in the guide to SANS profiles; the fit then works as for SAXS data.
