@@ -14,7 +14,7 @@ hide:
 <span class="ausaxs-name"><span class="au">AU</span>SAXS</span> calculates the SANS profile of a protein or other biomolecule directly from its atomic model, and fits it to measured data. It uses the same pipeline as for [SAXS](saxs.md); only the scattering of the atoms and the solvent changes.
 
 ## What changes for neutrons
-- **The atoms.** Every nucleus scatters as a point with a constant scattering length. Hydrogen scatters about half as strongly as carbon, and with the opposite sign. Hydrogens (and deuterons) therefore matter far more than in SAXS, and should be modelled explicitly whenever possible.
+- **The atoms.** Every nucleus scatters as a point with a constant scattering length. Hydrogen scatters about half as strongly as carbon, and with the opposite sign. Hydrogens (and deuterons) therefore matter far more than in SAXS, and should be modelled explicitly whenever possible. [Implicit hydrogens in SANS](sans-hydrogens.md) shows how large the error of leaving them out is.
 - **The solvent.** The solvent is usually a mixture of H₂O and D₂O, and its composition sets both the scattering of the bulk solvent and the contrast of the hydration shell. It also reaches into the molecule, as solvent-exposed hydrogens can exchange with deuterons and affect their scattering lengths.
 
 For a deeper understanding of the physics, see e.g. [Lytje, Pedersen & Hub (2026)](https://doi.org/10.1088/1361-6633/aead1d).
