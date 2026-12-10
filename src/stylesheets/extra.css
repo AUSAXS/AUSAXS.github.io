@@ -1020,31 +1020,36 @@
 
 /* Figures side by side, each with its own caption, e.g. two animations; they wrap to one column on narrow screens. */
 .md-typeset .ausaxs-figure-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 20rem));
   justify-content: center;
   gap: 1rem 2rem;
   margin: 1em 0;
 }
 
+/* Each figure spans two rows of the row's grid, the images in the first and the captions in the second, so the
+   images share one height and the captions start on the same line, however many lines they take. */
 .md-typeset .ausaxs-figure-row > figure {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 14rem;
-  max-width: 20rem;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0.6em;
+  justify-items: center;
+  width: auto;
+  max-width: none;
   margin: 0;
 }
 
-/* each image centred in the height of the row, so the captions line up at the bottom */
 .md-typeset .ausaxs-figure-row > figure > img {
+  align-self: center;
   max-width: 100%;
   height: auto;
-  margin: auto;
+  margin: 0;
 }
 
 .md-typeset .ausaxs-figure-row > figure > figcaption {
-  margin-top: 0.6em;
+  align-self: start;
+  margin: 0;
 }
 
 /* A figure sized by the percentage width of its image (hooks/figure_width.py): the caption spans the figure. On

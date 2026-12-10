@@ -61,7 +61,6 @@ nav:
       - Where AUSAXS is used: used-by.md
   - Applications:
       - Overview: applications/index.md
-      - How AUSAXS works: applications/how-it-works.md
       - SAXS: applications/saxs.md
       - SANS: applications/sans.md
       - Rigid-body refinement: applications/rigid-body-refinement.md
@@ -160,6 +159,11 @@ plugins:
   # Downloads the external fonts, stylesheets and scripts at build time and serves them from the site, so a visit sends
   # nothing to Google Fonts or jsDelivr (see privacy.md). Its downloads are cached in .cache/.
   - privacy
+
+# pages not ready to be shown: `mkdocs serve` still builds them (open their URL directly), `mkdocs build` leaves them out.
+# Add a page back to the nav when it is ready.
+draft_docs: |
+  /applications/how-it-works.md
 
 # pages linked from elsewhere, such as the footer, rather than the navigation
 not_in_nav: |

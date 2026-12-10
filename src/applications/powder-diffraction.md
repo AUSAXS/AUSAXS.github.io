@@ -17,11 +17,9 @@ Since the pattern is calculated from the actual atoms of the particle, the broad
 The pattern is calculated as a function of $q$, which is related to the scattering angle by $q = \frac{4\pi}{\lambda}\sin\theta$.
 
 ## Example
-Here we calculate the powder pattern of a small silver nanoparticle, [Ag_crystal.cif](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/Ag_crystal.cif), for Cu Kα radiation.
-
 ![The powder pattern of the silver nanoparticle shows broad peaks, the strongest near 38 degrees with a shoulder near 44 degrees, followed by weaker peaks near 65, 78 and 114 degrees.](../assets/figures/powder-pattern.svg#only-light){ width="100%" }
 ![The powder pattern of the silver nanoparticle shows broad peaks, the strongest near 38 degrees with a shoulder near 44 degrees, followed by weaker peaks near 65, 78 and 114 degrees.](../assets/figures/powder-pattern-dark.svg#only-dark){ width="100%" }
 
-The peaks are broad because the particle is so small.
+The peaks are broad because the silver nanoparticle used for the calculation is so small.
 
 To calculate powder patterns yourself in Python, see the related [pyAUSAXS guide](../pyausaxs/scattering-profiles.md#the-plain-debye-sum), or the [command-line documentation](../documentation/cli/debye.md) for how to do it in the terminal.

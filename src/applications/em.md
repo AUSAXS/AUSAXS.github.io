@@ -18,9 +18,7 @@ hide:
 The method is described in [Lytje & Pedersen (2024)](https://doi.org/10.1107/S2059798324005497).
 
 ## Example
-Here we validate the cryo-EM map of the SARS-CoV-2 main protease, [EMD-24889](https://www.ebi.ac.uk/emdb/EMD-24889), [emd_24889.map](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/emd_24889.map), against a SAXS measurement of it, [SASDJG5.dat](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/SASDJG5.dat).
-
 ![The chi-square of the map falls steeply with the threshold level, reaching a broad minimum near 7.4 sigma; the fit at the minimum follows the measured SAXS data.](../assets/figures/em-validation.svg#only-light){ width="100%" }
 ![The chi-square of the map falls steeply with the threshold level, reaching a broad minimum near 7.4 sigma; the fit at the minimum follows the measured SAXS data.](../assets/figures/em-validation-dark.svg#only-dark){ width="100%" }
 
-EM validation is not yet available in Python. To validate your own maps, see the [command-line documentation](../documentation/cli/em-validation.md) for how to do it in the terminal. For a worked example on the same data, see the [EM validation tutorial](https://sastutorials.org/SAXS_EM/SAXS_EM.html).
+To validate your own maps, see the [command-line documentation](../documentation/cli/em-validation.md) for how to do it in the terminal. For a worked example on the same data, see the [EM validation tutorial](https://sastutorials.org/SAXS_EM/SAXS_EM.html).
