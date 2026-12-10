@@ -76,6 +76,8 @@ nav:
       - First steps: pyausaxs/first-steps.md
       - Guides:
           - SAXS profiles: pyausaxs/scattering-profiles.md
+          - SANS profiles: pyausaxs/sans.md
+          - Crystals and powder: pyausaxs/crystals.md
           - Fitting data: pyausaxs/fitting.md
           - MD trajectories: pyausaxs/trajectories.md
           - Gradients: pyausaxs/gradients.md

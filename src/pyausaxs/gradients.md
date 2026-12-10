@@ -15,11 +15,11 @@ in one call, without forming the full Jacobian.
 g = mol.debye_raw_vjp(q, v)    # (n_atoms, 3) array, in the order of mol.atoms()
 ```
 
-The gradient is that of the [plain Debye sum](scattering-profiles.md#the-plain-debye-sum), `mol.debye_raw()`: every atom is a point scatterer with its weight, without form factors, hydration shell or excluded volume, so use a molecule without a hydration shell.
+The gradient is that of the [plain Debye sum](crystals.md#the-plain-debye-sum), `mol.debye_raw()`: every atom is a point scatterer with its weight.
 
 ??? info "Exact sum or histogram?"
 
-    The gradient is the derivative of the exact sum over all pairs of atoms, while `debye_raw()` calculates the profile from a histogram of the distances. For this example, the difference between the two amounts to an error of about 0.01 Å in every atomic coordinate, far less than the uncertainty in the atom positions of any real structure, so use `debye_raw()` and its gradient together as they are.
+    The gradient is the derivative of the exact sum over all pairs of atoms, while `debye_raw()` calculates the profile from a histogram of the distances. For this example, the difference between the two amounts to an error of about 0.01 Å in every atomic coordinate, far smaller than the uncertainty in the atomic positions of any real structure.
 
 ??? example "Plotting helper"
 

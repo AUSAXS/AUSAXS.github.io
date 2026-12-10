@@ -41,4 +41,4 @@ For a deeper understanding of the physics, see e.g. [Lytje, Pedersen & Hub (2026
 ![The fitted SANS profile of BSA in D₂O follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/sans-fit.svg#only-light){ width="100%" }
 ![The fitted SANS profile of BSA in D₂O follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/sans-fit-dark.svg#only-dark){ width="100%" }
 
-To calculate and fit SANS profiles yourself in Python, see the related [pyAUSAXS guide](../pyausaxs/scattering-profiles.md#sans-profiles), or the [command-line documentation](../documentation/cli/sans.md) for how to do it in the terminal.
+To calculate and fit SANS profiles yourself in Python, see the related [pyAUSAXS guide](../pyausaxs/sans.md), or the [command-line documentation](../documentation/cli/sans.md) for how to do it in the terminal.

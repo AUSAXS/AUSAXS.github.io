@@ -22,4 +22,4 @@ The pattern is calculated as a function of $q$, which is related to the scatteri
 
 The peaks are broad because the silver nanoparticle used for the calculation is so small.
 
-To calculate powder patterns yourself in Python, see the related [pyAUSAXS guide](../pyausaxs/scattering-profiles.md#the-plain-debye-sum), or the [command-line documentation](../documentation/cli/debye.md) for how to do it in the terminal.
+To calculate powder patterns yourself in Python, see the related [pyAUSAXS guide](../pyausaxs/crystals.md#powder-patterns), or the [command-line documentation](../documentation/cli/debye.md) for how to do it in the terminal.
