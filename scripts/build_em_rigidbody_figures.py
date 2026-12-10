@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build the figures shown on the EM validation and rigid-body refinement application pages.
 
-Runs the same command-line calls as the pages' examples, on the SARS-CoV-2 main protease (SASBDB SASDJG5), and
-draws the results in the site's colours. Writes two pairs to src/assets/figures/:
+Runs the command-line tool on the SARS-CoV-2 main protease (SASBDB SASDJG5), and draws the results in the site's
+colours. Writes two pairs to src/assets/figures/:
 
     em-validation.svg, em-validation-dark.svg  the chi2 landscape and the fit at its minimum (em.md)
     rigidbody-fit.svg, rigidbody-fit-dark.svg  the fit before and after refinement (rigid-body-refinement.md)
@@ -12,15 +12,14 @@ Use each as a pair:
     ![alt](../assets/figures/<name>.svg#only-light)
     ![alt](../assets/figures/<name>-dark.svg#only-dark)
 
-The data are read from tests/files, which the pages link to, and the configuration script from the code block on
-rigid-body-refinement.md. The rigid-body refinement is stochastic, so its figure changes slightly with every build.
+The data are read from tests/files, which the pages link to. The rigid-body refinement is stochastic, so its figure
+changes slightly with every build.
 
 Needs the ausaxs command-line tool and matplotlib. Set AUSAXS to the executable if it is not on the path.
 Usage: python scripts/build_em_rigidbody_figures.py
 """
 import io
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -38,7 +37,30 @@ from build_fit_figure import THEMES
 DOCS = Path(__file__).resolve().parent.parent
 DATA = DOCS.parent / "tests" / "files"
 MAP = DATA / "emd_24889.map"
-RIGIDBODY_PAGE = DOCS / "src" / "rigid-body-refinement.md"
+# the refinement of the dimer shown in the figure: one chain, a two-fold symmetry, and its copy kept near it
+RIGIDBODY_SCRIPT = """\
+output output/dimer
+load {
+	pdb SASDJG5_single.pdb
+	saxs SASDJG5.dat
+}
+symmetry p2
+constrain {
+	first b1s1
+	second b1
+	type attract
+	distance 30
+}
+save initial.fit
+parameters {
+	iterations 100
+}
+loop
+	optimize_once
+	end
+end
+save final.fit
+"""
 AUSAXS = os.environ.get("AUSAXS", "ausaxs")
 
 
@@ -79,9 +101,7 @@ def run_em(work: Path) -> dict:
 def run_rigidbody(work: Path) -> dict:
     for name in ("SASDJG5.dat", "SASDJG5_single.pdb"):
         shutil.copy(DATA / name, work)
-    # the script shown on the page, so the figure always matches it
-    script = re.search(r"^```\n(output output/dimer\n.*?)^```", RIGIDBODY_PAGE.read_text(), re.S | re.M).group(1)
-    (work / "dimer.conf").write_text(script)
+    (work / "dimer.conf").write_text(RIGIDBODY_SCRIPT)
     run(["rigidbody", "dimer.conf"], work)
     out = work / "output" / "dimer"
     return {name: read_blocks(out / f"{name}.fit")[0] for name in ("initial", "final")} | \

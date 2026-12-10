@@ -13,31 +13,9 @@ Nanoparticles, clusters and small crystallites are too small, or too disordered,
 <span class="ausaxs-name"><span class="au">AU</span>SAXS</span> evaluates the Debye equation for crystals, nanoparticles and any other collection of atoms, using the vacuum form factor of every atom and no solvent.
 
 ## Example
-Here we calculate the scattering of a small silver nanoparticle, [Ag_crystal.cif](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/Ag_crystal.cif), out to wide angles:
-
-=== "Command line"
-
-    ```bash
-    ausaxs debye Ag_crystal.cif --qmax 10
-    ```
-
-=== "pyAUSAXS"
-
-    ```python {.run}
-    import numpy as np
-    import pyausaxs as ausaxs
-    import matplotlib.pyplot as plt
-    ausaxs.settings.histogram(bin_width=0.05)
-    q = np.linspace(0.01, 10, 2000)
-    mol = ausaxs.create_molecule("Ag_crystal.cif")
-    _, I = mol.debye_raw(q, form_factors=True)
-    plt.semilogy(q, I)
-    plt.xlabel("q [Å⁻¹]")
-    plt.ylabel("I(q)")
-    plt.show()
-    ```
+Here we calculate the scattering of a small silver nanoparticle, [Ag_crystal.cif](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/Ag_crystal.cif), out to wide angles.
 
 ![The scattering of the silver nanoparticle falls steeply at low q, followed by broad Bragg peaks that continue out to q = 10 inverse ångström.](../assets/figures/crystal-debye.svg#only-light){ width="100%" }
 ![The scattering of the silver nanoparticle falls steeply at low q, followed by broad Bragg peaks that continue out to q = 10 inverse ångström.](../assets/figures/crystal-debye-dark.svg#only-dark){ width="100%" }
 
-For a worked example in Python, see the [crystal scattering example](https://github.com/AUSAXS/pyAUSAXS/blob/master/examples/5_crystal_scattering.py).
+To calculate Debye profiles yourself, see the [command-line documentation](../documentation/cli/debye.md) or [the plain Debye sum](../pyausaxs/scattering-profiles.md#the-plain-debye-sum) in the pyAUSAXS guide. For a worked example in Python, see the [crystal scattering example](https://github.com/AUSAXS/pyAUSAXS/blob/master/examples/5_crystal_scattering.py).

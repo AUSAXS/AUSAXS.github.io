@@ -17,33 +17,11 @@ Since the pattern is calculated from the actual atoms of the particle, the broad
 The pattern is calculated as a function of $q$, which is related to the scattering angle by $q = \frac{4\pi}{\lambda}\sin\theta$.
 
 ## Example
-Here we calculate the powder pattern of a small silver nanoparticle, [Ag_crystal.cif](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/Ag_crystal.cif), for Cu Kα radiation:
-
-=== "Command line"
-
-    ```bash
-    ausaxs debye Ag_crystal.cif --qmax 8.15 --wavelength 1.5406
-    ```
-
-=== "pyAUSAXS"
-
-    ```python {.run}
-    import numpy as np
-    import pyausaxs as ausaxs
-    import matplotlib.pyplot as plt
-    ausaxs.settings.histogram(bin_width=0.05)
-    wavelength = 1.5406                            # Cu Kα, in Å
-    two_theta = np.linspace(30, 150, 2000)         # scattering angle 2θ, in degrees
-    q = 4*np.pi/wavelength*np.sin(np.radians(two_theta)/2)
-    mol = ausaxs.create_molecule("Ag_crystal.cif")
-    _, I = mol.debye_raw(q, form_factors=True)
-    plt.plot(two_theta, I)
-    plt.xlabel("2θ [°]")
-    plt.ylabel("I")
-    plt.show()
-    ```
+Here we calculate the powder pattern of a small silver nanoparticle, [Ag_crystal.cif](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/Ag_crystal.cif), for Cu Kα radiation.
 
 ![The powder pattern of the silver nanoparticle shows broad peaks, the strongest near 38 degrees with a shoulder near 44 degrees, followed by weaker peaks near 65, 78 and 114 degrees.](../assets/figures/powder-pattern.svg#only-light){ width="100%" }
 ![The powder pattern of the silver nanoparticle shows broad peaks, the strongest near 38 degrees with a shoulder near 44 degrees, followed by weaker peaks near 65, 78 and 114 degrees.](../assets/figures/powder-pattern-dark.svg#only-dark){ width="100%" }
 
 The peaks are broad because the particle is so small.
+
+To calculate powder patterns yourself, see the [command-line documentation](../documentation/cli/debye.md) or [the plain Debye sum](../pyausaxs/scattering-profiles.md#the-plain-debye-sum) in the pyAUSAXS guide.

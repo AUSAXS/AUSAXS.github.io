@@ -43,8 +43,6 @@ const CACHE = `ausaxs-python ${PYODIDE}`; // a new Pyodide version starts a new 
 const versioned = (path) => Object.assign(new URL(path, import.meta.url), { search: new URL(import.meta.url).search });
 const EXAMPLES = ["2epe.pdb", "2epe.dat", "Ag_crystal.cif", "LAR1-2-full.pdb", "LAR1-2-full.dat"]; // the same as EXAMPLES of playground-files.js
 const FILES = [...EXAMPLES, "1LE1-md.pdb", "1LE1-md.npy"]; // also the trajectory of the MD trajectories page, kept out of the playground
-// large files, fetched only for a block whose code names them, so other pages do not download them
-const ON_DEMAND = ["4f5s.pdb", "SASDWB3.dat", "SASDJG5_single.pdb", "SASDJG5.dat"]; // the SANS and rigid-body examples
 const DATA = "../assets/examples/";
 const HELPER = versioned("run_python.py");
 let fileStore = null; // promise of playground-files.js, imported the first time the playground needs it
@@ -142,18 +140,7 @@ async function start() {
     pyodide.runPython(new TextDecoder().decode(await fetchBytes(HELPER)), { globals: helper });
     quiet = false;
     step = null;
-    return { pyodide, run: helper.get("run"), complete: helper.get("complete"), home, fetchBytes };
-}
-
-// Write the ON_DEMAND files that code names, and that are not written yet, to the working directory.
-async function fetchNamed(python, code) {
-    const { pyodide, home, fetchBytes } = python;
-    for (const name of ON_DEMAND) {
-        const path = `${home}/${name}`;
-        if (!code.includes(name) || pyodide.FS.analyzePath(path).exists) continue;
-        startStep(`Loading ${name}…`, `Downloading ${name}`);
-        pyodide.FS.writeFile(path, await fetchBytes(versioned(DATA + name)));
-    }
+    return { pyodide, run: helper.get("run"), complete: helper.get("complete"), home };
 }
 
 // The files of a folder, without its folders.
@@ -284,7 +271,6 @@ async function handle(message) {
                 startStep(`${text}…`, `Downloading ${names.length > 3 ? `${names.length} packages` : names.join(", ")}`);
             },
         });
-        await fetchNamed(python, `${setup}\n${code}`);
         step = null;
         post(id, "status", { text: "Running…" });
         const result = await run(code, page, chain, fresh, setup, !!keepSettings, cwd);

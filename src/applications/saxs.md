@@ -23,26 +23,7 @@ Small-angle X-ray scattering measures the overall size and shape of molecules in
 For a deeper understanding of the physics, see e.g. [Lytje, Pedersen & Hub (2026)](https://doi.org/10.1088/1361-6633/aead1d). 
 
 ## Example
-=== "Command line"
-
-    ```bash
-    ausaxs saxs 2epe.pdb 2epe.dat
-    ausaxs plot --folder output/saxs/2epe
-    ```
-
-=== "pyAUSAXS"
-
-    ```python {.run}
-    import pyausaxs as ausaxs
-    import matplotlib.pyplot as plt
-    mol = ausaxs.create_molecule("2epe.pdb")
-    mol.hydrate()
-    result = mol.fit("2epe.dat")
-    result.plot()
-    plt.show()
-    ```
-
 ![The fitted SAXS profile of lysozyme follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/saxs-fit.svg#only-light){ width="100%" }
 ![The fitted SAXS profile of lysozyme follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/saxs-fit-dark.svg#only-dark){ width="100%" }
 
-For a worked example on real data, see the [proteins tutorial](https://sastutorials.org/Proteins/Proteins.html).
+To calculate and fit SAXS profiles yourself, see the [command-line documentation](../documentation/cli/fit.md) or the [pyAUSAXS guide](../pyausaxs/scattering-profiles.md). For a worked example on real data, see the [proteins tutorial](https://sastutorials.org/Proteins/Proteins.html).

@@ -38,26 +38,7 @@ The profile has the same three parts as for [SAXS](saxs.md#what-goes-into-the-pr
 For a deeper understanding of the physics, see e.g. [Lytje, Pedersen & Hub (2026)](https://doi.org/10.1088/1361-6633/aead1d).
 
 ## Example
-=== "Command line"
-
-    ```bash
-    ausaxs sans 4f5s.pdb SASDWB3.dat hydrogens --keep
-    ausaxs plot --folder output/sans/SASDWB3
-    ```
-
-=== "pyAUSAXS"
-
-    ```python {.run}
-    import pyausaxs as ausaxs
-    import matplotlib.pyplot as plt
-    ausaxs.settings.set("radiation", "neutron")
-    ausaxs.settings.set("keep_hydrogens", "true")
-    mol = ausaxs.create_molecule("4f5s.pdb")
-    mol.hydrate()
-    result = mol.fit("SASDWB3.dat")
-    result.plot()
-    plt.show()
-    ```
-
 ![The fitted SANS profile of BSA in D₂O follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/sans-fit.svg#only-light){ width="100%" }
 ![The fitted SANS profile of BSA in D₂O follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/sans-fit-dark.svg#only-dark){ width="100%" }
+
+To calculate and fit SANS profiles yourself, see the [command-line documentation](../documentation/cli/sans.md) or [SANS profiles](../pyausaxs/scattering-profiles.md#sans-profiles) in the pyAUSAXS guide.
