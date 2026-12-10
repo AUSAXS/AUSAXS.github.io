@@ -10,6 +10,7 @@ only owns the files listed as `owned` below.
 While copying, each page gets
   - its front matter (title, description, ...) from scripts/docs_meta.yml,
   - an edit_url pointing at the page in its repository,
+  - a blank line before each list that follows a line of text, which GitHub does not need but Python-Markdown does,
   - links to other site pages rewritten from https://ausaxs.github.io/... to relative .md links, so that
     `mkdocs build --strict` checks them.
 
@@ -80,6 +81,34 @@ def site_link_to_relative(page: Path, match: re.Match) -> str:
     return match.group(0)  # not a page owned by the site, e.g. an asset
 
 
+LIST_ITEM = re.compile(r"([-*+]|\d+[.)]) ")
+
+
+def separate_lists(text: str) -> str:
+    """Put a blank line before each list that directly follows a line of text.
+
+    GitHub starts a list there, but Python-Markdown runs the items into the paragraph above unless a blank line
+    separates them. The pages are written for GitHub, so the blank line is added here.
+    """
+    out, fence, in_list = [], None, False
+    for line in text.split("\n"):
+        stripped = line.lstrip()
+        if fence:
+            if stripped.startswith(fence):
+                fence = None
+        elif stripped.startswith(("```", "~~~")):
+            fence = stripped[:3]
+        elif not stripped:
+            in_list = False
+        elif LIST_ITEM.match(line):
+            previous = out[-1] if out else ""
+            if not in_list and previous.strip() and not previous.startswith((" ", "\t", "#", "|", ">", "<")):
+                out.append("")
+            in_list = True
+        out.append(line)
+    return "\n".join(out)
+
+
 def front_matter(source: Source, rel: str, meta: dict) -> str:
     fields = dict(meta.get(rel, {}))
     fields["edit_url"] = f"https://github.com/{source.repo}/edit/{source.branch}/docs/{rel}"
@@ -113,7 +142,7 @@ def fetch(source: Source, ref: str | None, repo: str | None, meta: dict) -> list
                 print(f"warning: {rel} has no entry for {source.repo} in scripts/docs_meta.yml and is not in the navigation", file=sys.stderr)
             target = source.dest / rel
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(front_matter(source, rel, meta) + page.read_text(encoding="utf-8"), encoding="utf-8")
+            target.write_text(front_matter(source, rel, meta) + separate_lists(page.read_text(encoding="utf-8")), encoding="utf-8")
             targets.append(target)
     print(f"Copied {len(pages)} pages into {source.dest.relative_to(ROOT)}")
     return targets
