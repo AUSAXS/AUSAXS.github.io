@@ -31,9 +31,6 @@ hide:
 
 Since the data hold only low-resolution information, a good fit does not prove that a model is correct. It should be checked against what else is known about the system.
 
-> [!IMPORTANT]
-> Rigid-body refinement is still in active development.
-
 ## Example
 > [!TIP]
 > We highly recommend the [graphical interface](https://sastutorials.org/RigidBody/RigidBodyGUI.html) for rigid-body refinement. It lets you define the bodies, constraints and symmetries visually and writes the configuration script for you, which makes setting up a refinement much simpler than writing the script by hand.
