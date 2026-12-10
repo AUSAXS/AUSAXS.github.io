@@ -23,4 +23,4 @@ Here we validate the cryo-EM map of the SARS-CoV-2 main protease, [EMD-24889](ht
 ![The chi-square of the map falls steeply with the threshold level, reaching a broad minimum near 7.4 sigma; the fit at the minimum follows the measured SAXS data.](../assets/figures/em-validation.svg#only-light){ width="100%" }
 ![The chi-square of the map falls steeply with the threshold level, reaching a broad minimum near 7.4 sigma; the fit at the minimum follows the measured SAXS data.](../assets/figures/em-validation-dark.svg#only-dark){ width="100%" }
 
-To validate a map yourself, see the [command-line documentation](../documentation/cli/em-validation.md); EM validation is not yet available in pyAUSAXS. For a worked example on the same data, see the [EM validation tutorial](https://sastutorials.org/SAXS_EM/SAXS_EM.html).
+EM validation is not yet available in Python. To validate your own maps, see the [command-line documentation](../documentation/cli/em-validation.md) for how to do it in the terminal. For a worked example on the same data, see the [EM validation tutorial](https://sastutorials.org/SAXS_EM/SAXS_EM.html).

@@ -40,4 +40,4 @@ Here we build the dimer of the SARS-CoV-2 main protease from a single chain, [SA
 ![Before refinement, the two copies of the monomer sit too far apart and fit the data poorly; the refined dimer follows the measured data across the full q range.](../assets/figures/rigidbody-fit.svg#only-light){ width="100%" }
 ![Before refinement, the two copies of the monomer sit too far apart and fit the data poorly; the refined dimer follows the measured data across the full q range.](../assets/figures/rigidbody-fit-dark.svg#only-dark){ width="100%" }
 
-To set up a refinement yourself, see the [command-line documentation](../documentation/cli/rigidbody.md) or the [pyAUSAXS reference](../pyausaxs/reference/rigidbody.md).
+To refine your own structures in Python, see the related [pyAUSAXS reference](../pyausaxs/reference/rigidbody.md), or the [command-line documentation](../documentation/cli/rigidbody.md) for how to do it in the terminal.

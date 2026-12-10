@@ -24,4 +24,4 @@ Here we calculate the powder pattern of a small silver nanoparticle, [Ag_crystal
 
 The peaks are broad because the particle is so small.
 
-To calculate powder patterns yourself, see the [command-line documentation](../documentation/cli/debye.md) or [the plain Debye sum](../pyausaxs/scattering-profiles.md#the-plain-debye-sum) in the pyAUSAXS guide.
+To calculate powder patterns yourself in Python, see the related [pyAUSAXS guide](../pyausaxs/scattering-profiles.md#the-plain-debye-sum), or the [command-line documentation](../documentation/cli/debye.md) for how to do it in the terminal.

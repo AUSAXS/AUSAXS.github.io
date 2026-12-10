@@ -26,4 +26,4 @@ For a deeper understanding of the physics, see e.g. [Lytje, Pedersen & Hub (2026
 ![The fitted SAXS profile of lysozyme follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/saxs-fit.svg#only-light){ width="100%" }
 ![The fitted SAXS profile of lysozyme follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/saxs-fit-dark.svg#only-dark){ width="100%" }
 
-To calculate and fit SAXS profiles yourself, see the [command-line documentation](../documentation/cli/fit.md) or the [pyAUSAXS guide](../pyausaxs/scattering-profiles.md). For a worked example on real data, see the [proteins tutorial](https://sastutorials.org/Proteins/Proteins.html).
+To calculate and fit SAXS profiles yourself in Python, see the related [pyAUSAXS guide](../pyausaxs/scattering-profiles.md), or the [command-line documentation](../documentation/cli/fit.md) for how to do it in the terminal. For a worked example on real data, see the [proteins tutorial](https://sastutorials.org/Proteins/Proteins.html).
