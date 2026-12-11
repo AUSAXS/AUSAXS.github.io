@@ -199,7 +199,7 @@ sphere = ausaxs.shape.lattice(lambda x, y, z: x**2 + y**2 + z**2 <= R**2, extent
 _, I = sphere.debye(q)
 
 # Shape2SAS: 8000 random points, its default
-points = create_particle(subunits.Sphere(radius=R)).generate_points(8000, use_ausaxs=False)
+points = create_particle(subunits.Sphere(radius=R)).generate_points(8000)
 P = points.histogram.form_factor(q)
 
 plot(q, {f"pyAUSAXS ({len(sphere)} cells)": I/sphere.volume**2, "Shape2SAS (8000 points)": P},
