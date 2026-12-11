@@ -37,14 +37,15 @@ Switch to neutrons, and set the solvent and hydrogens to match the sample. The [
     ```
 
 ## Switching to neutrons
-Set the radiation before reading the structure:
+The same molecule, with either probe:
 ```python {.run}
 import pyausaxs as ausaxs
 
-q, I_xray = ausaxs.create_molecule("2epe.pdb").debye()
+mol = ausaxs.create_molecule("2epe.pdb")
+q, I_xray = mol.debye()
 
 ausaxs.settings.scattering(radiation="neutron")
-_, I_sans = ausaxs.create_molecule("2epe.pdb").debye()
+_, I_sans = mol.debye()
 plot(q, {"SAXS": I_xray/I_xray[0], "SANS": I_sans/I_sans[0]}, ylabel="I(q)/I(0)")
 ```
 
@@ -65,7 +66,7 @@ ausaxs.settings.scattering(radiation="neutron")
 profiles = {}
 for d2o in (0, 0.2, 0.4, 0.6, 0.8, 1):
     ausaxs.settings.neutron(d2o_fraction=d2o)
-    mol = ausaxs.create_molecule("2epe.pdb")
+    mol = ausaxs.create_molecule("2epe.pdb")    # a new solvent needs a new molecule
     mol.clear_hydration()                       # before a fit, the shell hides the match point
     q, I = mol.debye()
     profiles[f"{d2o:.0%} D₂O"] = I/I[0]
