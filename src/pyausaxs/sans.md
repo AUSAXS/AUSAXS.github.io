@@ -43,7 +43,7 @@ import pyausaxs as ausaxs
 
 q, I_xray = ausaxs.create_molecule("2epe.pdb").debye()
 
-ausaxs.settings.set("radiation", "neutron")
+ausaxs.settings.scattering(radiation="neutron")
 _, I_sans = ausaxs.create_molecule("2epe.pdb").debye()
 plot(q, {"SAXS": I_xray/I_xray[0], "SANS": I_sans/I_sans[0]}, ylabel="I(q)/I(0)")
 ```
@@ -51,23 +51,20 @@ plot(q, {"SAXS": I_xray/I_xray[0], "SANS": I_sans/I_sans[0]}, ylabel="I(q)/I(0)"
 ## Hydrogens
 Keep the hydrogens of the structure, if it has them:
 ```python
-ausaxs.settings.set("radiation", "neutron")
-ausaxs.settings.set("keep_hydrogens", "true")
+ausaxs.settings.scattering(radiation="neutron")
+ausaxs.settings.molecule(hydrogens="explicit")
 mol = ausaxs.create_molecule("model_with_hydrogens.pdb")
 ```
 
 ## The D₂O fraction of the solvent
-The solvent is set by its scattering length density in fm/Å³:
+From pure H₂O at 0 to pure D₂O at 1, the default:
 ```python {.run}
 import pyausaxs as ausaxs
 
-def solvent_density(d2o):
-    return (1 - d2o)*(-0.0559) + d2o*0.6363    # from pure H₂O to pure D₂O
-
-ausaxs.settings.set("radiation", "neutron")
+ausaxs.settings.scattering(radiation="neutron")
 profiles = {}
 for d2o in (0, 0.2, 0.4, 0.6, 0.8, 1):
-    ausaxs.settings.set("neutron_solvent_density", str(solvent_density(d2o)))
+    ausaxs.settings.neutron(d2o_fraction=d2o)
     mol = ausaxs.create_molecule("2epe.pdb")
     mol.clear_hydration()                       # before a fit, the shell hides the match point
     q, I = mol.debye()
@@ -80,10 +77,10 @@ The fraction of the exchangeable hydrogens, those bound to N, O or S, that has e
 ```python {.run}
 import pyausaxs as ausaxs
 
-ausaxs.settings.set("radiation", "neutron")
+ausaxs.settings.scattering(radiation="neutron")
 profiles = {}
 for exchange in (0, 0.5, 1):
-    ausaxs.settings.set("neutron_exchange_efficiency", str(exchange))
+    ausaxs.settings.neutron(exchange_efficiency=exchange)
     mol = ausaxs.create_molecule("2epe.pdb")
     mol.clear_hydration()
     q, profiles[f"{exchange:.0%} exchanged"] = mol.debye()
@@ -95,8 +92,9 @@ As for [SAXS](fitting.md), with the settings of the measurement:
 ```python
 import pyausaxs as ausaxs
 
-ausaxs.settings.set("radiation", "neutron")
-ausaxs.settings.set("keep_hydrogens", "true")
+ausaxs.settings.scattering(radiation="neutron")
+ausaxs.settings.neutron(d2o_fraction=1)
+ausaxs.settings.molecule(hydrogens="explicit")
 mol = ausaxs.create_molecule("4f5s.pdb")
 mol.hydrate()
 fit = mol.fit("SASDWB3.dat")

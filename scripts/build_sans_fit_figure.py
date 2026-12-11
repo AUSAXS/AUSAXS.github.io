@@ -36,8 +36,9 @@ def run_fit(folder: Path):
     urllib.request.urlretrieve(DATA_URL, data)
     urllib.request.urlretrieve(MODEL_URL, model)
 
-    ausaxs.settings.set("radiation", "neutron")
-    ausaxs.settings.set("keep_hydrogens", "true")
+    ausaxs.settings.scattering(radiation="neutron")
+    ausaxs.settings.neutron(d2o_fraction=1)
+    ausaxs.settings.molecule(hydrogens="explicit")
     mol = ausaxs.create_molecule(str(model))
     mol.hydrate()
     return mol.fit(str(data))
