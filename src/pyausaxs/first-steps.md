@@ -89,11 +89,10 @@ plot(q, {"fit": I_fit}, data=(q, I, Ierr))
 
 **Settings.** `ausaxs.settings` holds the options of every calculation. A change applies to everything calculated after it, until `ausaxs.settings.reset()`:
 ```python {.run .continue}
-I_saxs = mol.debye()
+q, I_saxs = mol.debye()
 ausaxs.settings.scattering(radiation="neutron")
-I_sans = mol.debye()
-q, I, Ierr = fit_saxs.data_curve()
-plot(q, {"SAXS": I_saxs, "SANS": I_sans})
+_, I_sans = mol.debye()
+plot(q, {"SAXS": I_saxs/I_saxs[0], "SANS": I_sans/I_sans[0]}, ylabel="I(q)/I(0)")
 ```
 
 ## Units and q range
