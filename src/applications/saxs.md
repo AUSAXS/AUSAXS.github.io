@@ -8,7 +8,9 @@ hide:
 
 # Small-angle X-ray scattering (SAXS)
 
-<span class="ausaxs-name"><span class="au">AU</span>SAXS</span> calculates the SAXS profile of a protein or other biomolecule directly from its atomic model, and fits it to measured data.
+Small-angle X-ray scattering measures the overall size and shape of molecules in solution, in their own buffer and without crystallisation. The profile is averaged over every orientation of the molecules, so it holds only low-resolution information. It is, however, sensitive to exactly what an atomic model can get wrong: the oligomeric state, the arrangement of domains, and flexible regions. Comparing a model with the data means calculating the profile that the model would give, including the solvent around it.
+
+<span class="ausaxs-name"><span class="au">AU</span>SAXS</span> calculates this profile directly from the atomic model, and fits it to the measurement.
 
 ## What goes into the profile
 ![The solution scattering equals the scattering of the molecule in vacuum, plus that of its hydration shell, minus that of the excluded volume.](../assets/figures/saxs-decomposition.svg#only-light){ width="100%" }
@@ -21,30 +23,7 @@ hide:
 For a deeper understanding of the physics, see e.g. [Lytje, Pedersen & Hub (2026)](https://doi.org/10.1088/1361-6633/aead1d). 
 
 ## Example
-Here we fit the structure of hen egg-white lysozyme, [2epe.pdb](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/2epe.pdb), to a SAXS measurement of it, [2epe.dat](https://raw.githubusercontent.com/AUSAXS/AUSAXS/master/tests/files/2epe.dat), and plot the result:
-
-=== "Command line"
-
-    ```bash
-    ausaxs saxs 2epe.pdb 2epe.dat
-    ausaxs plot --folder output/saxs/2epe
-    ```
-
-=== "pyAUSAXS"
-
-    ```python {.run}
-    import pyausaxs as ausaxs
-    import matplotlib.pyplot as plt
-    mol = ausaxs.create_molecule("2epe.pdb")
-    mol.hydrate()
-    result = mol.fit("2epe.dat")
-    result.plot()
-    plt.show()
-    ```
-
 ![The fitted SAXS profile of lysozyme follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/saxs-fit.svg#only-light){ width="100%" }
 ![The fitted SAXS profile of lysozyme follows the measured data across the full q range, with residuals scattered evenly around zero.](../assets/figures/saxs-fit-dark.svg#only-dark){ width="100%" }
 
-For a worked example on real data, see the [proteins tutorial](https://sastutorials.org/Proteins/Proteins.html). Every option of `ausaxs saxs` is listed in its [documentation](../documentation/cli/fit.md).
-
-**In Python:** the pyAUSAXS guides to [SAXS profiles](../pyausaxs/scattering-profiles.md) and [fitting data](../pyausaxs/fitting.md) show the practical details, such as the hydration shell and the excluded volume models.
+To calculate and fit SAXS profiles yourself in Python, see the related [pyAUSAXS guide](../pyausaxs/scattering-profiles.md), or the [command-line documentation](../documentation/cli/fit.md) for how to do it in the terminal. For a worked example on real data, see the [proteins tutorial](https://sastutorials.org/Proteins/Proteins.html).

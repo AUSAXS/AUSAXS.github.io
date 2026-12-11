@@ -71,7 +71,6 @@ A fitted profile is only as trustworthy as its assumptions, so AUSAXS tells you 
 - **Unknown input stops the run** instead of being silently guessed; you can override this explicitly.
 - **Three fit parameters by default** (scaling, background, hydration shell), all reported with uncertainties, $\chi^2$ and convergence.
 - **The model can be inspected:** the structure with its hydration shell is written out, and the profile is split into atom and hydration contributions.
-- **Settings can be saved,** edited and reused.
 
 And it is [open source](https://github.com/AUSAXS/AUSAXS), so anything else can be checked in the code.
 

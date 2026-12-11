@@ -31,7 +31,7 @@ I_mean = np.mean(profiles, axis=0)
 ```
 The average profile can then be [fitted to data](fitting.md) like that of a single structure, e.g. through `ausaxs.create_datafile` and `ausaxs.manual_fit`, or by comparing `I_mean` with the data yourself.
 
-The example below runs this loop on 100 frames, 200 ps apart, of a simulation of the tryptophan zipper trpzip2 ([1LE1](https://www.rcsb.org/structure/1LE1)), a β-hairpin of 12 residues. A restraint on the distance between its ends pulls the hairpin open after about 1.5 ns, and it stays open. The animation shows the structure, its profile, and the end-to-end distance. Press **Run**; it takes about ten seconds.
+The example below runs this loop on 100 frames, 200 ps apart, of a simulation of the tryptophan zipper trpzip2 ([1LE1](https://www.rcsb.org/structure/1LE1)), a β-hairpin of 12 residues. A restraint on the distance between its ends pulls the hairpin open after about 1.5 ns, and it stays open.
 
 ??? example "Animation helper"
 
@@ -125,16 +125,7 @@ animate_trajectory("1LE1-md.pdb", frames, q, profiles, dt=0.2)
 ```
 As the hairpin opens, it scatters more at small q, since it binds more hydration water, and the minimum near 0.38 Å⁻¹ fills in and moves to smaller q.
 
-The provided files, [1LE1-md.npy](../assets/examples/1LE1-md.npy) and [1LE1-md.pdb](../assets/examples/1LE1-md.pdb), were made with [MDTraj](https://www.mdtraj.org/) instead; [the script](https://github.com/AUSAXS/AUSAXS.github.io/blob/main/scripts/build_md_example.py) shows how.
-
-The first example uses [MDAnalysis](https://www.mdanalysis.org/), but any library that gives the coordinates as an array works. MDAnalysis uses Å, like AUSAXS; [MDTraj](https://www.mdtraj.org/) uses nm, so multiply its coordinates by 10.
-
-## Matching the atoms
-`set_coordinates` expects one row per atom of the molecule, in the order of `mol.atoms()`. That is the order of the structure file, except that AUSAXS leaves out:
-- **water molecules**, which are used as the [hydration shell](scattering-profiles.md#the-hydration-shell) instead, and
-- **explicit hydrogens**, since AUSAXS adds their scattering to the heavy atoms they are bound to. To use the hydrogens of the file instead, set `ausaxs.settings.set("keep_hydrogens", "true")` before reading it.
-
-The simplest way to get the order right is to write the first frame of your selection to a PDB file, and read the molecule from it, as in the example above. The `assert` then catches any mismatch.
+The first example uses [MDAnalysis](https://www.mdanalysis.org/), but any library that gives the coordinates as an array works.
 
 ## Ensembles of structures
 For an ensemble stored as separate files, e.g. from a structure prediction or a set of NMR models, read each file as its own molecule:
@@ -151,7 +142,7 @@ for path in sorted(Path("ensemble").glob("*.pdb")):
 All profiles share the same [q axis](first-steps.md#units-and-q-range), so they can be averaged directly, or weighted to fit the data.
 
 ## Coordinates without a structure file
-`ausaxs.create_molecule(x, y, z, weights)` creates a molecule directly from arrays: the coordinates in Å, and the scattering power of each point. Such a molecule has no atom types, and so no form factors; calculate its profile with the [plain Debye sum](scattering-profiles.md#the-plain-debye-sum), `mol.debye_raw()`. This suits coarse-grained models, where each point stands for a residue or a bead.
+`ausaxs.create_molecule(x, y, z, weights)` creates a molecule directly from arrays: the coordinates in Å, and the scattering power of each point. This suits coarse-grained models, where each point stands for a residue or a bead.
 
 ## Next steps
 - Fit the averaged profile with a [custom objective](fitting.md#custom-fits-and-objectives).

@@ -46,6 +46,18 @@ python -m pip install pyausaxs
 
     Calculate the scattering profile of a structure, with or without hydration shell and excluded volume.
 
+-   :material-atom:{ .lg .middle } **[SANS profiles](sans.md)**
+
+    ---
+
+    Switch to neutrons, and set the D₂O fraction of the solvent, hydrogen exchange and explicit hydrogens.
+
+-   :ausaxs-debye:{ .lg .middle } **[Crystals and powder](crystals.md)**
+
+    ---
+
+    Calculate the Debye scattering of crystals and nanoparticles, and turn it into a powder pattern.
+
 -   :ausaxs-fit:{ .lg .middle } **[Fitting data](fitting.md)**
 
     ---

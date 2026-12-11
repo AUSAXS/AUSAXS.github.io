@@ -184,8 +184,7 @@ which Shape2SAS estimates by Monte Carlo integration: it draws $N$ random points
 
 Here is the same sphere in both:
 ```python {.run}
-from shape2sas.models import getPointDistribution
-from shape2sas.theoretical_scattering import calc_pr_func, calc_Pq_func
+from shape2sas import create_particle, subunits
 
 import numpy as np
 import pyausaxs as ausaxs
@@ -200,9 +199,8 @@ sphere = ausaxs.shape.lattice(lambda x, y, z: x**2 + y**2 + z**2 <= R**2, extent
 _, I = sphere.debye(q)
 
 # Shape2SAS: 8000 random points, its default
-points = getPointDistribution(["sphere"], [1], [[R]], [[0, 0, 0]], [[0, 0, 0]], True, 8000)
-r, _, pr, _ = calc_pr_func(points, use_ausaxs=False)
-_, P = calc_Pq_func(q, r, pr, 1, points.volume_total)
+points = create_particle(subunits.Sphere(radius=R)).generate_points(8000)
+P = points.histogram.form_factor(q)
 
 plot(q, {f"pyAUSAXS ({len(sphere)} cells)": I/sphere.volume**2, "Shape2SAS (8000 points)": P},
      reference=("exact", P_exact), residuals=True, ylabel="I(q)/I(0)")
