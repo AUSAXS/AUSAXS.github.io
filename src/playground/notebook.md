@@ -32,6 +32,8 @@ Use pyAUSAXS right here, with nothing to install: a notebook of Python cells, ru
 
 **Limits.** The first run downloads Python and pyAUSAXS, about 25 MB; after that the browser keeps them. The web version runs on a single thread and has no GPU support, so for large structures or heavier calculations, [install pyAUSAXS](../pyausaxs/first-steps.md#installation) with `pip`. Browsers may delete the files of a site when the disk runs short, so keep copies of your own. The [guides](../pyausaxs/scattering-profiles.md) and the [API reference](../pyausaxs/reference/index.md) show what pyAUSAXS can do.
 
+**Links.** A link can open the notebook at one of its examples, and add files from other sites to the playground folder: `https://ausaxs.github.io/playground/notebook/?example=<name of the example>&file=<https URL>`, with one `file` per file. The visitor is asked before the files are downloaded, and a `.gz` file is unpacked.
+
 <!-- The examples of the playground, hidden by its stylesheet. A {.playground} block starts an example, named by the
      comment on its first line, and the {.playground .continue} blocks after it are its further cells. The first example
      is the starting one. playground.js reads them, and tests/examples/run_examples.mjs runs them. -->

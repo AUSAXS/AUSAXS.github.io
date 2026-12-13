@@ -24,6 +24,8 @@ To run, your browser downloads Python and its packages, about 25 MB, from two ot
 
 This happens _only_ when you start Python, by pressing **Run**, **Run all** or **Fit**, or <kbd>Ctrl</kbd>+<kbd>Space</kbd> in the notebook, for completions. Your browser keeps the downloads, so later runs do not download them again; but each time Python starts, it asks PyPI whether a newer pyAUSAXS is out. These servers receive your IP address like any server does; see the privacy policies of [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net) and the [Python Software Foundation](https://policies.python.org/python.org/Privacy-Notice/).
 
+A link to the notebook, for instance from a tutorial, can name files to add to the playground folder. The page then asks you before it downloads them from the sites the link names, and adds nothing if you decline.
+
 ## What the site keeps in your browser
 
 Only what the site needs to work as you would expect, in your browser's storage for this site, which no server reads:

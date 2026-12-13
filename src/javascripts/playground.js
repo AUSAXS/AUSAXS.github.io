@@ -130,6 +130,11 @@
         },
     };
 
+    const parseURL = (text) => { try { return new URL(text); } catch { return null; } };
+
+    // A name as it is written in a link: lowercase, with a hyphen for every run of other characters.
+    const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
     // The cells of a script, as one string to compare, ignoring blank space around each cell.
     const scriptKey = (cells) => cells.map((code) => code.trim()).join("\n\0");
 
@@ -475,10 +480,54 @@
                 this.setStatus(this.notice);
             }
             this.renderFiles();
-            this.refreshFiles();
+            this.refreshFiles().then(() => this.openLink());
         }
 
         setStatus(text) { this.status.textContent = text; }
+
+        // A link to the notebook can name an example to load, ?example=<its name>, and files to add to the playground
+        // folder, ?file=<https URL> once per file. The cells only ever come from the examples of the page. The files
+        // are downloaded from their sites, which the visitor is asked about first, as the page contacts no other site
+        // on its own; a .gz file is unpacked. The query is then dropped, so a reload does not ask again.
+        async openLink() {
+            const params = new URLSearchParams(location.search);
+            const wanted = params.get("example");
+            const urls = params.getAll("file").map(parseURL).filter((u) => u?.protocol === "https:");
+            if (!wanted && !urls.length) return;
+            history.replaceState(history.state, "", location.pathname + location.hash);
+            if (wanted) {
+                const i = this.examples.findIndex((e) => slug(e.name) === slug(wanted));
+                if (i < 0) this.setStatus(`This page has no example "${wanted}"`);
+                else if (scriptKey(this.examples[i].cells) !== scriptKey(this.cells.map((cell) => cell.code))) {
+                    this.select.value = String(i);
+                    this.loadScript();
+                }
+            }
+            if (urls.length) await this.addFromLink(urls);
+        }
+
+        // Download files from other sites into the playground folder, if the visitor agrees.
+        async addFromLink(urls) {
+            const files = urls.map((url) => ({ url, name: decodeURIComponent(url.pathname.split("/").at(-1)) }));
+            const hosts = [...new Set(urls.map((url) => url.host))].join(", ");
+            if (!confirm(`This link adds ${files.map((f) => f.name).join(", ")} to the playground folder, downloaded from ${hosts}. Download ${files.length === 1 ? "it" : "them"}?`)) {
+                this.setStatus("The files of the link were not downloaded");
+                return;
+            }
+            try {
+                for (const { url, name } of files) {
+                    this.setStatus(`Downloading ${name}…`);
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error(`${url.host} answered ${response.status} for ${name}`);
+                    const packed = name.endsWith(".gz");
+                    const body = packed ? new Response(response.body.pipeThrough(new DecompressionStream("gzip"))) : response;
+                    await this.request({ op: "write", name: packed ? name.slice(0, -3) : name, data: new Uint8Array(await body.arrayBuffer()) });
+                }
+                this.setStatus(`Added ${files.map((f) => f.name.replace(/\.gz$/, "")).join(", ")} to the playground folder`);
+            } catch (e) {
+                if (!e.stopped) this.setStatus(`Could not download the files: ${e.message}`);
+            }
+        }
 
         // While Python is not running, completion is off (see complete). The first time the visitor types in a cell, a
         // popup below the line they edit says so, in the editor box of the cell, which fades after a few seconds; once
