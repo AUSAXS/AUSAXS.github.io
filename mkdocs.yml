@@ -79,6 +79,7 @@ nav:
           - SANS profiles: pyausaxs/sans.md
           - Crystals and powder: pyausaxs/crystals.md
           - Fitting data: pyausaxs/fitting.md
+          - EM maps: pyausaxs/em.md
           - MD trajectories: pyausaxs/trajectories.md
           - Gradients: pyausaxs/gradients.md
           - Geometric shapes: pyausaxs/shapes.md
@@ -87,6 +88,7 @@ nav:
           - Molecules: pyausaxs/reference/molecules.md
           - Data and structure files: pyausaxs/reference/data.md
           - Fitting: pyausaxs/reference/fitting.md
+          - EM maps: pyausaxs/reference/em.md
           - Settings: pyausaxs/reference/settings.md
           - Rigid-body refinement: pyausaxs/reference/rigidbody.md
           - Utilities: pyausaxs/reference/utilities.md

@@ -42,6 +42,9 @@ AUSAXS/pyAUSAXS:
   fitting.md:
     title: Fitting API reference - pyAUSAXS
     description: 'pyAUSAXS fitting reference: Molecule.fit, the fitted parameters a, b, cw, cx and cr, FitResult, and manual_fit for custom objectives.'
+  em.md:
+    title: EM map reference - pyAUSAXS
+    description: 'pyAUSAXS EM map reference: read_em_map, EMMap.fit, mass and save_model, and the level, mass and chi-square landscapes of EMFitResult.'
   settings.md:
     title: Settings reference - pyAUSAXS
     description: 'pyAUSAXS settings reference: excluded volume models, fitted parameters, q range, bin width, hydrogens, threads, and any setting by name.'
