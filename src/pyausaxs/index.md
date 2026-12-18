@@ -64,6 +64,12 @@ python -m pip install pyausaxs
 
     Fit a structure to SAXS data, compare excluded volume models, or plug AUSAXS into your own fit.
 
+-   :ausaxs-em:{ .lg .middle } **[EM maps](em.md)**
+
+    ---
+
+    Validate a cryo-EM map against SAXS data, and find the threshold level that fits best.
+
 -   :ausaxs-trajectory:{ .lg .middle } **[MD trajectories](trajectories.md)**
 
     ---
@@ -84,7 +90,7 @@ python -m pip install pyausaxs
 
 </div>
 
-The [applications](../applications/index.md) pages show pyAUSAXS next to the command line for [SAXS](../applications/saxs.md), [SANS](../applications/sans.md), [rigid-body refinement](../applications/rigid-body-refinement.md), [crystals and nanoparticles](../applications/crystals.md) and [powder diffraction](../applications/powder-diffraction.md). Every function and setting is listed in the [API reference](reference/index.md).
+The [applications](../applications/index.md) pages show pyAUSAXS next to the command line for [SAXS](../applications/saxs.md), [SANS](../applications/sans.md), [rigid-body refinement](../applications/rigid-body-refinement.md), [EM map validation](../applications/em.md), [crystals and nanoparticles](../applications/crystals.md) and [powder diffraction](../applications/powder-diffraction.md). Every function and setting is listed in the [API reference](reference/index.md).
 
 ## Examples
 Examples with a **Run** button run in your browser, with no installation: [Pyodide](https://pyodide.org/) runs Python there, with the same pyAUSAXS package that `pip` installs. You can edit the code before you run it. An example marked with ↳ next to its copy button builds on the examples before it, like a cell of a notebook, and running it also runs those. The first run downloads Python and pyAUSAXS, about 15 MB, and takes a few seconds; after that, the browser keeps them. To write your own code, or to try pyAUSAXS on your own structures and data, use the [notebook](../playground/notebook.md) of the AUSAXS playground.

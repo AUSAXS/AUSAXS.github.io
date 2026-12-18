@@ -22,7 +22,7 @@ The tutorials below are hosted on [SAStutorials.org](https://sastutorials.org/),
 
     ---
 
-    Validate a cryo-EM map against SAXS data with `ausaxs em`, and interpret the resulting $\chi^2$ landscapes.
+    Validate a cryo-EM map against SAXS data, in Python or with `ausaxs em`, and interpret the resulting $\chi^2$ landscapes.
 
 -   :ausaxs-rigidbody:{ .lg .middle } **[Rigid-body refinement](https://sastutorials.org/RigidBody/RigidBodyGUI.html)**
 
