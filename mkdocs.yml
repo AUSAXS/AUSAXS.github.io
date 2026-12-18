@@ -148,6 +148,7 @@ hooks:
   - hooks/edit_url.py
   - hooks/figure_width.py
   - hooks/asset_version.py
+  - hooks/lastmod.py
   - hooks/sitemap_txt.py
   - hooks/vendor_codemirror.py
   - hooks/vendor_css_assets.py

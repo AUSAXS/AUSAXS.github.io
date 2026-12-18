@@ -10,6 +10,7 @@ only owns the files listed as `owned` below.
 While copying, each page gets
   - its front matter (title, description, ...) from scripts/docs_meta.yml,
   - an edit_url pointing at the page in its repository,
+  - a lastmod with the date of the page's last commit in its repository, for the sitemap (see hooks/lastmod.py),
   - links to other site pages rewritten from https://ausaxs.github.io/... to relative .md links, so that
     `mkdocs build --strict` checks them.
 
@@ -68,7 +69,14 @@ def latest_release(repo: str) -> str:
 
 
 def clone(repo: str, ref: str, target: Path) -> None:
-    subprocess.run(["git", "clone", "--quiet", "--depth", "1", "--branch", ref, repo, str(target)], check=True)
+    # the history without the file contents, which is enough for last_commit_date and much smaller than a full clone
+    subprocess.run(["git", "clone", "--quiet", "--filter=blob:none", "--single-branch", "--branch", ref, repo, str(target)], check=True)
+
+
+def last_commit_date(checkout: Path, path: Path) -> str | None:
+    result = subprocess.run(["git", "log", "-1", "--format=%cs", "--", str(path.relative_to(checkout))],
+                            cwd=checkout, capture_output=True, text=True, check=True)
+    return result.stdout.strip() or None
 
 
 def site_link_to_relative(page: Path, match: re.Match) -> str:
@@ -80,9 +88,11 @@ def site_link_to_relative(page: Path, match: re.Match) -> str:
     return match.group(0)  # not a page owned by the site, e.g. an asset
 
 
-def front_matter(source: Source, rel: str, meta: dict) -> str:
+def front_matter(source: Source, rel: str, meta: dict, lastmod: str | None) -> str:
     fields = dict(meta.get(rel, {}))
     fields["edit_url"] = f"https://github.com/{source.repo}/edit/{source.branch}/docs/{rel}"
+    if lastmod:
+        fields["lastmod"] = lastmod
     return "---\n" + yaml.safe_dump(fields, sort_keys=False, allow_unicode=True, width=200) + "---\n\n"
 
 
@@ -113,7 +123,7 @@ def fetch(source: Source, ref: str | None, repo: str | None, meta: dict) -> list
                 print(f"warning: {rel} has no entry for {source.repo} in scripts/docs_meta.yml and is not in the navigation", file=sys.stderr)
             target = source.dest / rel
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(front_matter(source, rel, meta) + page.read_text(encoding="utf-8"), encoding="utf-8")
+            target.write_text(front_matter(source, rel, meta, last_commit_date(checkout, page)) + page.read_text(encoding="utf-8"), encoding="utf-8")
             targets.append(target)
     print(f"Copied {len(pages)} pages into {source.dest.relative_to(ROOT)}")
     return targets
